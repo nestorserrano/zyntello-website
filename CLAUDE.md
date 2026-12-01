@@ -349,6 +349,33 @@ Catálogos compartidos a nivel tenant, sin `empresa_id`
    columna generada (`COALESCE(empresa_id, '_tenant_')`), o dos consumos sin empresa del mismo día
    y modelo se contarían DOS VECES. Declarado en `AislamientoNoAdmiteNullTest::PUEDEN_SER_NULL`.
 
+9. **La cuenta del cliente final de Zyntello Carwash** (`cw_cuentas_app`) — *declarada y decidida
+   el 2026-12-01 por el director técnico* (`[CWP-7]`)
+
+   **Sin `company_id` ni `empresa_id`.** Es la PERSONA que usa el APK de clientes de Carwash —su
+   teléfono verificado, su nombre y su token de notificaciones—, y una persona lleva su carro a
+   **varios lavaderos de suscriptores distintos**. Partirla por suscriptor obligaría a verificar el
+   mismo teléfono una vez por lavadero, y sus recibos no la seguirían.
+
+   ⚠️⚠️ **Lo que es del lavadero NO vive aquí.** Sus turnos, recibos, deuda, crédito y citas siguen
+   en las tablas del tenant (`cw_ordenes`, `clientes`, `cw_citas`…) con sus dos columnas. La cuenta
+   se enlaza a la ficha de cliente de CADA lavadero por una tabla puente (`cw_cuentas_app_vinculos`)
+   que **sí lleva `company_id` y `empresa_id`**: el lavadero A no puede saber que esa persona
+   también es cliente del B.
+
+   ⚠️ **Guarda SOLO lo que la persona entregó a la app** (teléfono, nombre, token). Nunca un dato
+   que un lavadero escribió sobre ella: eso es del lavadero, y copiarlo aquí se lo enseñaría a los
+   demás.
+
+**Y una CONSULTA que cruza el tenant a propósito** (como `Event::scopeDelDirectorio()`):
+**el directorio de lavaderos del APK de Carwash** — *declarado y decidido el 2026-12-01*
+(`[CWP-7]`). Es lo que permite tomar turno a distancia eligiendo lavadero.
+- **Lo que cruza**: nombre comercial, dirección, teléfono, horario y servicios con su precio, del
+  lavadero que **lo marque como público** (nace APAGADO por empresa).
+- **Lo que NO cruza jamás**: clientes, turnos, ventas, ocupación, lavadores ni cuántos clientes
+  tiene — con eso un competidor mediría el negocio de otro abriendo la app.
+- Vive en **un solo scope con nombre**, con su prueba verificada al revés, igual que el de Eventos.
+
 **Todo lo demás lleva las dos columnas**: clientes, proveedores, artículos, agentes, facturas,
 cobros, pagos, movimientos, planes de comisión, empleados, permisos, configuraciones, preferencias,
 consecutivos y cualquier dato operativo o de configuración.
