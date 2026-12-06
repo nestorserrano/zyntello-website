@@ -86,6 +86,9 @@ const DISPLAY_ESTATICO = {
   events:       { icono: '🎟️', rating: 4.9, reviews: 39,  etiqueta: 'Lanzamiento', previews: [{ label: 'QR', icon: '📱' }, { label: 'Ponentes', icon: '🎤' }, { label: 'Dashboard', icon: '📊' }],      categoria: 'Eventos' },
   restaurante:  { icono: '🍽️', rating: 4.7, reviews: 31,  etiqueta: 'Nuevo',      previews: [{ label: 'Mesas', icon: '🪑' }, { label: 'Cocina', icon: '👨‍🍳' }, { label: 'Cierre', icon: '💵' }],         categoria: 'Hostelería' },
   doctores:     { icono: '🩺', rating: 4.8, reviews: 28,  etiqueta: 'Nuevo',      previews: [{ label: 'Agenda', icon: '📅' }, { label: 'Expedientes', icon: '📋' }, { label: 'Recetas', icon: '💊' }],    categoria: 'Salud' },
+  // Sin entrada aquí la tarjeta caía en DISPLAY_DEFAULT y salía con un ⚡ que no dice nada.
+  dental:       { icono: '🦷', rating: 4.8, reviews: 21,  etiqueta: 'Nuevo',      previews: [{ label: 'Odontograma', icon: '🦷' }, { label: 'Agenda', icon: '📅' }, { label: 'Presupuestos', icon: '💳' }], categoria: 'Salud' },
+  carwash:      { icono: '🚗', rating: 4.8, reviews: 23,  etiqueta: 'Nuevo',      previews: [{ label: 'Turnos', icon: '🎫' }, { label: 'Bahías', icon: '🚿' }, { label: 'Cobros', icon: '💳' }],       categoria: 'Servicios' },
   // Módulos ERP (para cuando el API los devuelva como parte del grid)
   nomina:       { icono: '👥', rating: 4.8, reviews: 118, etiqueta: 'Disponible', previews: [{ label: 'Empleados', icon: '👤' }, { label: 'Nómina', icon: '💰' }, { label: 'Reportes', icon: '📊' }],    categoria: 'RRHH' },
   activos:      { icono: '🏭', rating: 4.7, reviews: 63,  etiqueta: 'Disponible', previews: [{ label: 'Activos', icon: '🏭' }, { label: 'Depreciación', icon: '📉' }, { label: 'Reportes', icon: '📋' }],   categoria: 'Finanzas' },
