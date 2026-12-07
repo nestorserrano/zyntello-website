@@ -117,6 +117,13 @@ export default function Navbar() {
                 </a>
               </li>
             ))}
+            {/* [EVT-CART-2] La cartelera pública de Zyntello Eventos: vive en su propio dominio, así
+                que no es un ancla de esta página ni lleva marca de sección activa. */}
+            <li>
+              <a href="https://eventos.zyntello.com/cartelera" className="zy-nav-enlace" onClick={() => setAbierto(false)}>
+                {t('nav.eventos', 'Eventos')}
+              </a>
+            </li>
           </ul>
 
           <div className="zy-nav-acciones">
