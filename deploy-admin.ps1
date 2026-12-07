@@ -6,8 +6,8 @@
 # MECANISMO (replica el .cpanel.yml del repo admin):
 #   1. git pull en ~/repositories/zyntello-admin (clon con token de GitHub)
 #   2. cp -r . a public_html/zyntello/admin/  (vendor va en el repo; .env se preserva)
-#   3. rm -rf destino/.git y node_modules
-#   4. artisan optimize:clear + config/route/view cache
+#   2b. el .git de la carpeta publicada se alinea con el commit copiado (sin tocar archivos)
+#   3. artisan optimize:clear + config/route/view cache
 #   5. permisos 755/777
 #
 # El admin NO usa `php artisan migrate` (las tablas se crean por SQL). Para
@@ -79,6 +79,21 @@ $ok = Invoke-SSHCommand `
     -Description "[2/4] Copiar repo -> $DEST_DIR (preserva .env, storage y el .git del destino)..."
 if (-not $ok) { Write-Host "`nError al copiar. Abortando." -ForegroundColor Red; exit 1 }
 
+# PASO 2b: el `.git` propio del directorio publico apunta al commit que se acaba de copiar.
+#
+# ⚠⚠ Hasta el 2026-12-07 nadie lo movia: el rsync excluye `.git` (ver arriba) y el destino se
+#    quedaba para siempre en el commit en que se creo. Asi, `git log` en la carpeta publicada
+#    decia `f84dfa83` mientras servia `099eb52`, y se leyo como «falta desplegar» trabajo que
+#    ya estaba en produccion.
+#
+# Se trae el commit DESDE EL CLON LOCAL (no hace falta token de GitHub) y se hace un `reset`
+# MIXTO: mueve HEAD y el indice, y NO toca ni un archivo de la carpeta — esos ya los dejo el
+# rsync. Nada de `--hard`: borraria lo que vive solo en el destino.
+$ok = Invoke-SSHCommand `
+    -Command "cd $DEST_DIR && test -d .git && git fetch -q $REPO_DIR master && git reset -q FETCH_HEAD && git log --oneline -1 || echo 'sin .git en el destino: nada que alinear'" `
+    -Description "[2b/4] Alinear el commit de la carpeta publicada con lo copiado..."
+if (-not $ok) { Write-Host "`nAdvertencia: no se pudo alinear el commit de la carpeta publicada (los archivos SI estan copiados)." -ForegroundColor Yellow }
+
 # PASO 3: cache Laravel + permisos
 $ok = Invoke-SSHCommand `
     -Command "cd $DEST_DIR && /usr/local/bin/php artisan optimize:clear && /usr/local/bin/php artisan config:cache && /usr/local/bin/php artisan route:cache && /usr/local/bin/php artisan view:cache; chmod 755 $DEST_DIR; chmod -R 755 $DEST_DIR/public $DEST_DIR/bootstrap; chmod -R 777 $DEST_DIR/storage $DEST_DIR/bootstrap/cache" `
@@ -100,6 +115,14 @@ Write-Host "====================================================================
 Write-Host "        ADMIN ACTUALIZADO -> https://admin.zyntello.com             " -ForegroundColor Green
 Write-Host "=====================================================================" -ForegroundColor Green
 plink -i $KEY -P $PORT -hostkey $HOSTKEY -batch ${SSHHOST} "cd $REPO_DIR && git log --oneline -3"
+
+# Verificacion: lo que se copio y lo que dice la carpeta publicada tienen que ser el mismo commit.
+$commits = plink -i $KEY -P $PORT -hostkey $HOSTKEY -batch ${SSHHOST} "git -C $REPO_DIR rev-parse HEAD; git -C $DEST_DIR rev-parse HEAD 2>/dev/null" 2>&1
+$copiado, $publicado = @($commits)[0], @($commits)[1]
+Write-Host "`n  copiado  : $copiado"
+Write-Host "  publicado: $publicado"
+if ($copiado -and $copiado -eq $publicado) { Write-Host "  CUADRA -> la carpeta publicada esta en el commit copiado" -ForegroundColor Green }
+else { Write-Host "  NO CUADRA -> revisar el paso [2b/4]" -ForegroundColor Red }
 Write-Host ""
 
 # ── Graphify: NO se ejecuta en el deploy (es un artefacto local manual).
