@@ -7,10 +7,12 @@
 #   1. git pull en ~/repositories/zyntello-admin (clon con token de GitHub)
 #   2. cp -r . a public_html/zyntello/admin/  (vendor va en el repo; .env se preserva)
 #   2b. el .git de la carpeta publicada se alinea con el commit copiado (sin tocar archivos)
+#   2c. artisan migrate --force (aplica las migraciones pendientes)
 #   3. artisan optimize:clear + config/route/view cache
 #   5. permisos 755/777
 #
-# El admin NO usa `php artisan migrate` (las tablas se crean por SQL). Para
+# ⚠ El admin SÍ usa `php artisan migrate` (medido el 2026-10-03 y el 2026-12-07: 122 lotes
+# aplicados). «Las tablas se crean por SQL» fue cómo nació en abril y ya no es verdad. Para
 # sembrar/actualizar el catálogo de módulos usar el flag -SeedModulos.
 #
 # USO:
@@ -93,6 +95,17 @@ $ok = Invoke-SSHCommand `
     -Command "cd $DEST_DIR && test -d .git && git fetch -q $REPO_DIR master && git reset -q FETCH_HEAD && git log --oneline -1 || echo 'sin .git en el destino: nada que alinear'" `
     -Description "[2b/4] Alinear el commit de la carpeta publicada con lo copiado..."
 if (-not $ok) { Write-Host "`nAdvertencia: no se pudo alinear el commit de la carpeta publicada (los archivos SI estan copiados)." -ForegroundColor Yellow }
+
+# PASO 2c: migraciones pendientes.
+#
+# ⚠⚠ Hasta el 2026-12-07 este script NO migraba: un despliegue con una migración nueva subía el
+#    código que lee la columna sin crearla, y la pantalla daba 500 con «Unknown column» hasta que
+#    alguien entraba por SSH a correrla. Va DESPUÉS de copiar (la migración viaja con el código)
+#    y ANTES de reconstruir la caché.
+$ok = Invoke-SSHCommand `
+    -Command "cd $DEST_DIR && /usr/local/bin/php artisan migrate --force" `
+    -Description "[2c/4] Aplicar migraciones pendientes..."
+if (-not $ok) { Write-Host "`nERROR en las migraciones: el codigo nuevo esta copiado pero la base NO esta al dia. Revisar antes de seguir usando el admin." -ForegroundColor Red }
 
 # PASO 3: cache Laravel + permisos
 $ok = Invoke-SSHCommand `
