@@ -96,8 +96,10 @@ Write-Host "  publicado: $publicado"
 if ($publicado -eq $remoto) { Write-Host "  CUADRA -> produccion esta en el commit de GitHub" -ForegroundColor Green }
 else { Write-Host "  NO CUADRA -> revisar el paso [1/3]" -ForegroundColor Red }
 
+# ⚠ Sin -UserAgent a proposito: el cortafuegos de Bluehost responde 406 a un «Mozilla/5.0» a
+#   secas, y la entrada parecia caida estando bien (medido el 2026-12-07).
 function Get-Estado([string]$url) {
-    try { (Invoke-WebRequest $url -UseBasicParsing -UserAgent 'Mozilla/5.0' -MaximumRedirection 0 -ErrorAction Stop).StatusCode }
+    try { (Invoke-WebRequest $url -UseBasicParsing -MaximumRedirection 0 -ErrorAction Stop).StatusCode }
     catch { [int]$_.Exception.Response.StatusCode }
 }
 
