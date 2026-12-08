@@ -719,8 +719,11 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
   **`main`**, no `master`), base `ukrmeumy_directorio` (usuario propio `ukrmeumy_directorio`) y
   `directorio.zyntello.com`. Deploy: `.\deploy-independiente.ps1 -App directorio`.
 - **`public/fotos/` NO va en git** (las fotos se suben desde la app): se copian aparte.
-- Plan multi-compañía (`company_id` como Encuestas): los funcionarios electos son catálogo
-  público compartido; personalidades, mensajes y usuarios son de cada compañía. Demo ficticio.
+- **Multi-compañía** (`company_id` UUID como Encuestas, desde `[DIR-F2]`). Global solo la
+  geografía; tipos y tratamientos mixtos (NULL = del sistema). **Los funcionarios NO se
+  comparten** (guardan teléfono personal, asistente y cumpleaños de cada cliente): una compañía
+  nueva recibe una COPIA del catálogo público sin esos campos (`CatalogoPublico`). Demo todo
+  ficticio. Aislamiento: `php scripts/verificar-aislamiento.php` (revierte todo, apto en prod).
 
 ⚠️ **Las excepciones se deciden una a una.** Cualquier otro módulo sigue la regla de arriba.
 
