@@ -7,6 +7,7 @@
 #   1. git pull en la carpeta publicada (deploy key de solo lectura del propio repo)
 #   2. artisan migrate --force
 #   3. optimize:clear + config/route/view cache
+#   (los tres en UNA sola conexion SSH: Bluehost corta las conexiones seguidas)
 #   4. verificacion: commit local = commit publicado (CUADRA) · el .htaccess raiz cierra el
 #      arbol (composer.json -> 403) · la pantalla de entrada responde 200
 #
@@ -45,15 +46,6 @@ $PHP       = "/usr/local/bin/php"
 
 if (-not (Test-Path $KEY)) { Write-Host "ERROR: no se encontro la clave $KEY" -ForegroundColor Red; exit 1 }
 
-function Invoke-SSHCommand {
-    param([string]$Command, [string]$Description)
-    Write-Host "`n$Description" -ForegroundColor Cyan
-    Write-Host ("=" * 70) -ForegroundColor DarkGray
-    $result = plink -i $KEY -P $PORT -hostkey $HOSTKEY -batch ${SSHHOST} "$Command" 2>&1
-    if ($LASTEXITCODE -eq 0) { Write-Host $result; Write-Host "Completado" -ForegroundColor Green; return $true }
-    else { Write-Host $result -ForegroundColor Red; Write-Host "Error (codigo: $LASTEXITCODE)" -ForegroundColor Red; return $false }
-}
-
 Write-Host ""
 Write-Host "=====================================================================" -ForegroundColor Magenta
 Write-Host "        DEPLOY $($App.ToUpper()) -> PRODUCCION (BLUEHOST)" -ForegroundColor Magenta
@@ -72,29 +64,51 @@ if ($Confirmar) {
     if ($resp -ne "S" -and $resp -ne "s") { Write-Host "Cancelado." -ForegroundColor Red; exit 0 }
 }
 
-# PASO 1: pull
-$ok = Invoke-SSHCommand -Command "cd $DEST_DIR && git pull origin master" -Description "[1/3] Pull de GitHub en $DEST_DIR..."
-if (-not $ok) { Write-Host "`nError en el pull. Abortando: nada cambio en produccion." -ForegroundColor Red; exit 1 }
+# ── Los tres pasos en UNA sola conexion SSH ──────────────────────────────────
+#
+# ⚠⚠ La primera version abria una conexion por paso, y el 2026-12-07 Bluehost empezo a
+#    rechazarlas («Connection refused») a mitad de un despliegue: limita las conexiones
+#    seguidas. Asi, Salud se quedo con el pull y las migraciones hechos pero sin reconstruir la
+#    cache. Con una sola conexion, o entra entera o no entra.
+#
+# Orden: pull -> migrate (la migracion viaja con el codigo) -> cache. Si falla el pull se para
+# ahi (exit 11): nada cambio. Si fallan las migraciones la cache se reconstruye IGUAL: dejar la
+# cache vieja sirviendo vistas y rutas de antes sobre el codigo nuevo es peor.
+$remoto_sh = @"
+cd $DEST_DIR || exit 10
+echo '## [1/3] Pull de GitHub'
+git pull origin master || exit 11
+echo '## [2/3] Migraciones'
+$PHP artisan migrate --force || echo '##FALLO_MIGRATE'
+echo '## [3/3] Cache'
+{ $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache; } || echo '##FALLO_CACHE'
+echo "##COMMIT `$(git rev-parse HEAD)"
+"@ -replace "`r", ""
 
-# PASO 2: migraciones. Va despues del pull (la migracion viaja con el codigo) y antes de la cache.
-$ok = Invoke-SSHCommand -Command "cd $DEST_DIR && $PHP artisan migrate --force" -Description "[2/3] Aplicar migraciones pendientes..."
-if (-not $ok) { Write-Host "`nERROR en las migraciones: el codigo nuevo esta publicado pero la base NO esta al dia." -ForegroundColor Red }
+# «Connection refused» quiere decir que el comando NO llego a correr, asi que reintentar es
+# seguro. Cualquier otro fallo no se reintenta: el comando pudo haber corrido a medias.
+for ($intento = 1; $intento -le 4; $intento++) {
+    $salida = plink -i $KEY -P $PORT -hostkey $HOSTKEY -batch ${SSHHOST} $remoto_sh 2>&1 | Out-String
+    $codigo = $LASTEXITCODE
+    if ($salida -notmatch 'Connection refused') { break }
+    if ($intento -lt 4) { Write-Host "`nBluehost rechazo la conexion SSH (intento $intento de 4). Reintentando en 60 s..." -ForegroundColor Yellow; Start-Sleep -Seconds 60 }
+}
+Write-Host $salida
 
-# PASO 3: cache. Se reconstruye aunque fallen las migraciones: dejar la cache vieja sirviendo
-# vistas y rutas de antes sobre el codigo nuevo es peor.
-$ok = Invoke-SSHCommand `
-    -Command "cd $DEST_DIR && $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache" `
-    -Description "[3/3] Reconstruir cache..."
-if (-not $ok) { Write-Host "`nAdvertencia: error al reconstruir la cache." -ForegroundColor Yellow }
+if ($salida -match 'Connection refused') { Write-Host "ERROR: Bluehost sigue rechazando el SSH. No se ejecuto nada: produccion sigue como estaba." -ForegroundColor Red; exit 1 }
+if ($codigo -eq 11) { Write-Host "ERROR en el pull. Abortado: nada cambio en produccion." -ForegroundColor Red; exit 1 }
+if ($codigo -ne 0)  { Write-Host "ERROR (codigo $codigo). Revisar la salida de arriba." -ForegroundColor Red; exit 1 }
+if ($salida -match '##FALLO_MIGRATE') { Write-Host "ERROR en las migraciones: el codigo nuevo esta publicado pero la base NO esta al dia." -ForegroundColor Red }
+if ($salida -match '##FALLO_CACHE')   { Write-Host "Advertencia: error al reconstruir la cache." -ForegroundColor Yellow }
 
 # ── Verificacion ─────────────────────────────────────────────────────────────
 Write-Host "`nVerificacion" -ForegroundColor Cyan
 Write-Host ("=" * 70) -ForegroundColor DarkGray
-$publicado = (plink -i $KEY -P $PORT -hostkey $HOSTKEY -batch ${SSHHOST} "git -C $DEST_DIR rev-parse HEAD" 2>&1 | Select-Object -Last 1)
+$publicado = if ($salida -match '##COMMIT (\w+)') { $Matches[1] } else { '(no se pudo leer)' }
 Write-Host "  GitHub   : $remoto"
 Write-Host "  publicado: $publicado"
 if ($publicado -eq $remoto) { Write-Host "  CUADRA -> produccion esta en el commit de GitHub" -ForegroundColor Green }
-else { Write-Host "  NO CUADRA -> revisar el paso [1/3]" -ForegroundColor Red }
+else { Write-Host "  NO CUADRA -> revisar el pull" -ForegroundColor Red }
 
 # ⚠ Sin -UserAgent a proposito: el cortafuegos de Bluehost responde 406 a un «Mozilla/5.0» a
 #   secas, y la entrada parecia caida estando bien (medido el 2026-12-07).
