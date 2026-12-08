@@ -724,6 +724,12 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
   comparten** (guardan teléfono personal, asistente y cumpleaños de cada cliente): una compañía
   nueva recibe una COPIA del catálogo público sin esos campos (`CatalogoPublico`). Demo todo
   ficticio. Aislamiento: `php scripts/verificar-aislamiento.php` (revierte todo, apto en prod).
+- **Admin (`[DIR-ADM]`):** módulo **`directorio-politico`** (⚠️ NO `directorio`: la landing del
+  módulo se publica en `zyntello.com/{slug}/` y `directorio/` es la app). Lee el admin con su
+  usuario `ukrmeumy_diradmin` (SOLO SELECT e INSERT, como `encadmin`/`saladmin`). Sin plan o
+  vencido = solo lectura. La compañía original entra por cortesía (`DIRECTORIO_CORTESIA`) hasta que
+  se le cree su suscripción. Alta de un solo módulo sin tocar los demás:
+  `SOLO_MODULO=slug php artisan db:seed --class=ModulosSeeder --force`.
 
 ⚠️ **Las excepciones se deciden una a una.** Cualquier otro módulo sigue la regla de arriba.
 
