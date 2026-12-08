@@ -1,4 +1,4 @@
-# ============================================================================
+﻿# ============================================================================
 # DEPLOY DE LAS APPS INDEPENDIENTES A BLUEHOST: ZYNTELLO SALUD Y ZYNTELLO ENCUESTAS
 # ============================================================================
 # Salud (medicos.zyntello.com) y Encuestas (encuestas.zyntello.com) tienen repo, base y
@@ -17,6 +17,7 @@
 # USO:
 #   .\deploy-independiente.ps1 -App salud
 #   .\deploy-independiente.ps1 -App encuestas
+#   .\deploy-independiente.ps1 -App directorio
 #   .\deploy-independiente.ps1 -App salud -Confirmar     # pide S/N antes
 #
 # ⚠ Si se resiembra el demo de Salud, va DESPUES de este script (con la cache ya reconstruida),
@@ -24,7 +25,7 @@
 # ============================================================================
 
 param(
-    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas')][string]$App,
+    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas', 'directorio')][string]$App,
     [switch]$Confirmar
 )
 
@@ -37,12 +38,15 @@ $SSHHOST = "ukrmeumy@162.241.225.12"
 $PORT    = "22"
 
 $cfg = @{
-    salud     = @{ Carpeta = 'medicos';       Url = 'https://medicos.zyntello.com/entrar' }
-    encuestas = @{ Carpeta = 'encuestas-app'; Url = 'https://encuestas.zyntello.com/entrar' }
+    salud      = @{ Carpeta = 'medicos';       Url = 'https://medicos.zyntello.com/entrar';   Rama = 'master' }
+    encuestas  = @{ Carpeta = 'encuestas-app'; Url = 'https://encuestas.zyntello.com/entrar'; Rama = 'master' }
+    # Directorio viene de Defensor (repo directorio-congresional), que trabaja en main.
+    directorio = @{ Carpeta = 'directorio';    Url = 'https://directorio.zyntello.com/login'; Rama = 'main' }
 }[$App]
 $LOCAL_DIR = Join-Path $PSScriptRoot $cfg.Carpeta
 $DEST_DIR  = "/home4/ukrmeumy/public_html/zyntello/$($cfg.Carpeta)"
 $PHP       = "/usr/local/bin/php"
+$RAMA      = $cfg.Rama
 
 if (-not (Test-Path $KEY)) { Write-Host "ERROR: no se encontro la clave $KEY" -ForegroundColor Red; exit 1 }
 
@@ -53,8 +57,8 @@ Write-Host "====================================================================
 
 # El servidor trae de GitHub: lo que no esta pusheado no llega, y el deploy «sale bien» igual.
 $local = (git -C $LOCAL_DIR rev-parse HEAD).Trim()
-git -C $LOCAL_DIR fetch -q origin master 2>$null
-$remoto = (git -C $LOCAL_DIR rev-parse origin/master).Trim()
+git -C $LOCAL_DIR fetch -q origin $RAMA 2>$null
+$remoto = (git -C $LOCAL_DIR rev-parse origin/$RAMA).Trim()
 if ($local -ne $remoto) {
     Write-Host "`nAVISO: el commit local ($($local.Substring(0,8))) no es el de GitHub ($($remoto.Substring(0,8))). Falta un push o un pull: se desplegara lo que haya en GitHub." -ForegroundColor Yellow
 }
@@ -77,7 +81,7 @@ if ($Confirmar) {
 $remoto_sh = @"
 cd $DEST_DIR || exit 10
 echo '## [1/3] Pull de GitHub'
-git pull origin master || exit 11
+git pull origin $RAMA || exit 11
 echo '## [2/3] Migraciones'
 $PHP artisan migrate --force || echo '##FALLO_MIGRATE'
 echo '## [3/3] Cache'

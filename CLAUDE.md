@@ -708,6 +708,20 @@ Análisis de datos por encuestas para firmas encuestadoras, campañas y empresas
   estudio**. Sus reglas están en **`encuestas-app/CLAUDE.md`**.
 - Salud sigue el mismo modelo (`company_id` + suscripción por el admin) desde `[SALUD-ADM]`.
 
+#### Zyntello Directorio (`directorio/`)
+
+> **Decisión del usuario, 2026-12-08.** Viene de Defensor (Directorio Congresional, antes en
+> SQL Server en la red de Hyplast).
+
+Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, WhatsApp, APK):
+
+- **Repo, base y subdominio propios.** Repo privado `nestorserrano/zyntello-directorio` (rama
+  **`main`**, no `master`), base `ukrmeumy_directorio` (usuario propio `ukrmeumy_directorio`) y
+  `directorio.zyntello.com`. Deploy: `.\deploy-independiente.ps1 -App directorio`.
+- **`public/fotos/` NO va en git** (las fotos se suben desde la app): se copian aparte.
+- Plan multi-compañía (`company_id` como Encuestas): los funcionarios electos son catálogo
+  público compartido; personalidades, mensajes y usuarios son de cada compañía. Demo ficticio.
+
 ⚠️ **Las excepciones se deciden una a una.** Cualquier otro módulo sigue la regla de arriba.
 
 ---
@@ -736,6 +750,7 @@ Análisis de datos por encuestas para firmas encuestadoras, campañas y empresas
 | app.zyntello.com | `public_html/zyntello/app/public` |
 | medicos.zyntello.com | `public_html/zyntello/medicos/public` |
 | encuestas.zyntello.com | `public_html/zyntello/encuestas-app/public` |
+| directorio.zyntello.com | `public_html/zyntello/directorio/public` |
 
 ---
 

@@ -42,6 +42,8 @@ admin/
 app/*
 # Zyntello Salud (medicos.zyntello.com): app independiente, con su propio repo.
 medicos/
+# Zyntello Dental (dental.zyntello.com): app independiente, con su propio repo.
+dental/
 # Zyntello Encuestas (encuestas.zyntello.com): app independiente, con su propio repo.
 # ⚠️ No es `encuestas/`: esa carpeta del servidor es la landing que genera el admin.
 encuestas-app/
