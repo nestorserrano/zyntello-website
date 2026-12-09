@@ -710,8 +710,8 @@ Análisis de datos por encuestas para firmas encuestadoras, campañas y empresas
 
 #### Zyntello Directorio (`directorio/`)
 
-> **Decisión del usuario, 2026-12-08.** Viene de Defensor (Directorio Congresional, antes en
-> SQL Server en la red de Hyplast).
+> **Decisión del usuario, 2026-12-08.** Viene de un directorio que corría en SQL Server en la red
+> de Hyplast.
 
 Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, WhatsApp, APK):
 
