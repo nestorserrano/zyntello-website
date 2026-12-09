@@ -730,6 +730,9 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
   vencido = solo lectura. La compañía original entra por cortesía (`DIRECTORIO_CORTESIA`) hasta que
   se le cree su suscripción. Alta de un solo módulo sin tocar los demás:
   `SOLO_MODULO=slug php artisan db:seed --class=ModulosSeeder --force`.
+- **Estructura política por país (`[DIR-PAIS]`):** cargos por compañía copiados de
+  `config/paises.php` (RD y Venezuela) en una sola tabla `funcionarios`; geografía con columna
+  `pais`. Pruebas: `php scripts/verificar-estructura.php` (y las otras 4; todas revierten).
 
 ⚠️ **Las excepciones se deciden una a una.** Cualquier otro módulo sigue la regla de arriba.
 

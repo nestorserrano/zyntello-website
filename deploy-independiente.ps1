@@ -83,6 +83,9 @@ cd $DEST_DIR || exit 10
 echo '## [1/3] Pull de GitHub'
 git pull origin $RAMA || exit 11
 echo '## [2/3] Migraciones'
+# Sin la caché de configuración vieja: una migración que lee un config NUEVO lo vería vacío
+# (pasó el 2026-12-09 con config/paises.php de Directorio).
+$PHP artisan config:clear > /dev/null
 $PHP artisan migrate --force || echo '##FALLO_MIGRATE'
 echo '## [3/3] Cache'
 { $PHP artisan optimize:clear && $PHP artisan config:cache && $PHP artisan route:cache && $PHP artisan view:cache; } || echo '##FALLO_CACHE'
