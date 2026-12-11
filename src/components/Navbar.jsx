@@ -124,6 +124,11 @@ export default function Navbar() {
                 {t('nav.eventos', 'Eventos')}
               </a>
             </li>
+            <li>
+              <a href="https://condominios.zyntello.com/unidades" className="zy-nav-enlace" onClick={() => setAbierto(false)}>
+                {t('nav.inmuebles', 'Inmuebles')}
+              </a>
+            </li>
           </ul>
 
           <div className="zy-nav-acciones">
