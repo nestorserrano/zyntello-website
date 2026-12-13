@@ -129,6 +129,11 @@ export default function Navbar() {
                 {t('nav.inmuebles', 'Inmuebles')}
               </a>
             </li>
+            <li>
+              <a href="https://carwash.zyntello.com/lavaderos" className="zy-nav-enlace" onClick={() => setAbierto(false)}>
+                {t('nav.lavaderos', 'Lavaderos')}
+              </a>
+            </li>
           </ul>
 
           <div className="zy-nav-acciones">
