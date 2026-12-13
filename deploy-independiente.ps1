@@ -18,6 +18,7 @@
 #   .\deploy-independiente.ps1 -App salud
 #   .\deploy-independiente.ps1 -App encuestas
 #   .\deploy-independiente.ps1 -App directorio
+#   .\deploy-independiente.ps1 -App equipo
 #   .\deploy-independiente.ps1 -App salud -Confirmar     # pide S/N antes
 #
 # ⚠ Si se resiembra el demo de Salud, va DESPUES de este script (con la cache ya reconstruida),
@@ -25,7 +26,7 @@
 # ============================================================================
 
 param(
-    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas', 'directorio')][string]$App,
+    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas', 'directorio', 'equipo')][string]$App,
     [switch]$Confirmar
 )
 
@@ -42,6 +43,8 @@ $cfg = @{
     encuestas  = @{ Carpeta = 'encuestas-app'; Url = 'https://encuestas.zyntello.com/entrar'; Rama = 'master' }
     # Directorio viene de Defensor (repo directorio-congresional), que trabaja en main.
     directorio = @{ Carpeta = 'directorio';    Url = 'https://directorio.zyntello.com/login'; Rama = 'main' }
+    # Zyntello IA Team: la carpeta es equipo-ia-app/ (equipo-ia/ es su landing) y el subdominio, team.
+    equipo     = @{ Carpeta = 'equipo-ia-app'; Url = 'https://team.zyntello.com/entrar';      Rama = 'main' }
 }[$App]
 $LOCAL_DIR = Join-Path $PSScriptRoot $cfg.Carpeta
 $DEST_DIR  = "/home4/ukrmeumy/public_html/zyntello/$($cfg.Carpeta)"

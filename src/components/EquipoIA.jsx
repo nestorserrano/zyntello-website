@@ -59,7 +59,7 @@ export default function EquipoIA() {
             </ul>
 
             <div className="zy-equipoia-botones">
-              <a href="https://equipo.zyntello.com/demo" className="zy-btn zy-btn-primario" target="_blank" rel="noopener">
+              <a href="https://team.zyntello.com/demo" className="zy-btn zy-btn-primario" target="_blank" rel="noopener">
                 {t('equipoia.cta.demo', 'Habla con Alma en el demo')}
                 <Icono nombre="flecha" size={18} className="zy-flecha" />
               </a>

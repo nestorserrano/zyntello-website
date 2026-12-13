@@ -734,6 +734,22 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
   `config/paises.php` (RD y Venezuela) en una sola tabla `funcionarios`; geografía con columna
   `pais`. Pruebas: `php scripts/verificar-estructura.php` (y las otras 4; todas revierten).
 
+#### Zyntello IA Team (`equipo-ia-app/`)
+
+> **Decisión del director técnico, 2026-12-13.** Plan: `admin/docs/blueprints/04-ZYNTELLO-IA-TEAM.md`.
+
+Equipo de agentes de IA (Alma y los especialistas) con chat, voz y app Android:
+
+- **Repo, base y subdominio propios.** Repo privado `nestorserrano/zyntello-equipo-ia` (rama
+  **`main`**), base `ukrmeumy_equipoia` (usuario propio `ukrmeumy_equipoia`) y
+  **`team.zyntello.com`**. Deploy: `.\deploy-independiente.ps1 -App equipo`.
+- ⚠️⚠️ **La carpeta es `equipo-ia-app/`, NO `equipo-ia/`**: esa es la landing que el admin genera
+  para `zyntello.com/equipo-ia/`. Y el subdominio es `team`, no `equipo`.
+- **Admin:** módulo `equipo-ia` (USD 150/mes). Lo lee con `ukrmeumy_iaadmin` (SOLO SELECT e
+  INSERT, como `encadmin`). Los USD 299 por agente **no son módulo**: se acuerdan por WhatsApp.
+- **`company_id` con el MISMO UUID que en el ERP**, sin `empresa_id`, más un muro por usuario:
+  ni el dueño de la cuenta lee las conversaciones de otro. Reglas en **`equipo-ia-app/CLAUDE.md`**.
+
 ⚠️ **Las excepciones se deciden una a una.** Cualquier otro módulo sigue la regla de arriba.
 
 ---
@@ -763,6 +779,7 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
 | medicos.zyntello.com | `public_html/zyntello/medicos/public` |
 | encuestas.zyntello.com | `public_html/zyntello/encuestas-app/public` |
 | directorio.zyntello.com | `public_html/zyntello/directorio/public` |
+| team.zyntello.com | `public_html/zyntello/equipo-ia-app/public` |
 
 ---
 
