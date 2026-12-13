@@ -29,7 +29,23 @@ $SSHHOST  = "ukrmeumy@ukr.meu.mybluehost.me"
 $PORT     = "2222"
 $REPO_DIR = "/home4/ukrmeumy/repositories/zyntello-website"
 $WEB_ROOT = "/home4/ukrmeumy/public_html/zyntello"
-$LOCAL    = "C:\wamp64\www\zyntello"
+# ⚠⚠ C:\wamp64 es un ENLACE (junction) a D:\wamp64. Compilando con la ruta del enlace, Vite toma
+#    la raíz en C: pero resuelve index.html por su ruta real en D:, y entre dos unidades la ruta
+#    relativa sale absoluta: «The "fileName"... received "D:/wamp64/www/zyntello/index.html"».
+#    El -Build fallaba siempre (medido el 2026-12-13). Se trabaja con la ruta REAL.
+function Get-RutaReal([string]$ruta) {
+    $actual = Get-Item -LiteralPath $ruta
+    $cola = @()
+    while ($actual) {
+        if ($actual.LinkType -in 'Junction', 'SymbolicLink') {
+            return [IO.Path]::Combine([string[]](@([string]$actual.Target) + $cola))
+        }
+        $cola = @($actual.Name) + $cola
+        $actual = $actual.Parent
+    }
+    return $ruta
+}
+$LOCAL    = Get-RutaReal "C:\wamp64\www\zyntello"
 
 if (-not (Test-Path $KEY)) { Write-Host "ERROR: no se encontro la clave $KEY" -ForegroundColor Red; exit 1 }
 if (Select-String -Path $KEY -Pattern 'Encryption: aes' -Quiet) {
