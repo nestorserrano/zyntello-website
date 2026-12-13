@@ -713,7 +713,8 @@ Análisis de datos por encuestas para firmas encuestadoras, campañas y empresas
 > **Decisión del usuario, 2026-12-08.** Viene de un directorio que corría en SQL Server en la red
 > de Hyplast.
 
-Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, WhatsApp, APK):
+Directorio de funcionarios electos y personalidades, para cualquier país (cumpleaños, mapa,
+WhatsApp, APK, inscripción por enlace). ⚠️ Ningún texto de cara al cliente nombra a RD.
 
 - **Repo, base y subdominio propios.** Repo privado `nestorserrano/zyntello-directorio` (rama
   **`main`**, no `master`), base `ukrmeumy_directorio` (usuario propio `ukrmeumy_directorio`) y
@@ -727,8 +728,8 @@ Directorio de funcionarios electos y personalidades de RD (cumpleaños, mapa, Wh
 - **Admin (`[DIR-ADM]`):** módulo **`directorio-politico`** (⚠️ NO `directorio`: la landing del
   módulo se publica en `zyntello.com/{slug}/` y `directorio/` es la app). Lee el admin con su
   usuario `ukrmeumy_diradmin` (SOLO SELECT e INSERT, como `encadmin`/`saladmin`). Sin plan o
-  vencido = solo lectura. La compañía original entra por cortesía (`DIRECTORIO_CORTESIA`) hasta que
-  se le cree su suscripción. Alta de un solo módulo sin tocar los demás:
+  vencido = solo lectura. La compañía original ya tiene su suscripción en el admin (sin cargo,
+  hasta el 2027-12-13) y `DIRECTORIO_CORTESIA` está vacía desde el 2026-12-13. Alta de un solo módulo sin tocar los demás:
   `SOLO_MODULO=slug php artisan db:seed --class=ModulosSeeder --force`.
 - **Estructura política por país (`[DIR-PAIS]`):** cargos por compañía copiados de
   `config/paises.php` (RD y Venezuela) en una sola tabla `funcionarios`; geografía con columna
