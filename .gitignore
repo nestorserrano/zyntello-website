@@ -47,6 +47,7 @@ dental/
 # Zyntello Encuestas (encuestas.zyntello.com): app independiente, con su propio repo.
 # ⚠️ No es `encuestas/`: esa carpeta del servidor es la landing que genera el admin.
 encuestas-app/
+equipo-ia-app/
 
 # Repositorio Laravel independiente creado en una sesion anterior (un solo commit,
 # "Initial Laravel project", sin remoto). Se ignora como admin/ y app/*: es un repo

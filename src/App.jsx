@@ -1,5 +1,6 @@
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import EquipoIA from './components/EquipoIA'
 import Servicios from './components/Servicios'
 import Soluciones from './components/Soluciones'
 import Funcionalidades from './components/Funcionalidades'
@@ -62,6 +63,8 @@ function App() {
         ) : (
           <>
             <Hero />
+            {/* [IATEAM-F0] La novedad va justo después de la portada: es lo primero que se vende. */}
+            <EquipoIA />
             <Servicios />
             <Soluciones />
             <Funcionalidades />
