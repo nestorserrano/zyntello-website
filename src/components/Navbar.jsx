@@ -131,7 +131,7 @@ export default function Navbar() {
             </li>
             <li>
               <a href="https://carwash.zyntello.com/lavaderos" className="zy-nav-enlace" onClick={() => setAbierto(false)}>
-                {t('nav.lavaderos', 'Lavaderos')}
+                {t('nav.lavaderos', 'Car Wash')}
               </a>
             </li>
           </ul>
