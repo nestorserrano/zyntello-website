@@ -68,7 +68,7 @@ export default function EquipoIA() {
               </a>
             </div>
             <p className="zy-equipoia-nota">
-              {t('equipoia.nota', 'Web, chat y voz hoy. La app Android, en camino.')}
+              {t('equipoia.nota', 'En la web y en la app Android: chat, voz y reuniones.')}
             </p>
           </div>
 
