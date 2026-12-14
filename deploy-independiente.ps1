@@ -19,6 +19,7 @@
 #   .\deploy-independiente.ps1 -App encuestas
 #   .\deploy-independiente.ps1 -App directorio
 #   .\deploy-independiente.ps1 -App equipo
+#   .\deploy-independiente.ps1 -App dental
 #   .\deploy-independiente.ps1 -App salud -Confirmar     # pide S/N antes
 #
 # ⚠ Si se resiembra el demo de Salud, va DESPUES de este script (con la cache ya reconstruida),
@@ -26,7 +27,7 @@
 # ============================================================================
 
 param(
-    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas', 'directorio', 'equipo')][string]$App,
+    [Parameter(Mandatory)][ValidateSet('salud', 'encuestas', 'directorio', 'equipo', 'dental')][string]$App,
     [switch]$Confirmar
 )
 
@@ -45,8 +46,13 @@ $cfg = @{
     directorio = @{ Carpeta = 'directorio';    Url = 'https://directorio.zyntello.com/login'; Rama = 'main' }
     # Zyntello IA Team: la carpeta es equipo-ia-app/ (equipo-ia/ es su landing) y el subdominio, team.
     equipo     = @{ Carpeta = 'equipo-ia-app'; Url = 'https://team.zyntello.com/entrar';      Rama = 'main' }
+    # Zyntello Dental: ⚠ en el servidor la carpeta es dental-app/ y en local es dental/. Hasta el
+    # 2026-12-13 no estaba aqui y se desplegaba aparte, asi que un arreglo comun a todas las apps
+    # (como [SEC-F3-7]) llegaba a las demas y no a esta sin que nada lo dijera.
+    dental     = @{ Carpeta = 'dental-app'; Local = 'dental'; Url = 'https://dental.zyntello.com/entrar'; Rama = 'master' }
 }[$App]
-$LOCAL_DIR = Join-Path $PSScriptRoot $cfg.Carpeta
+# La carpeta local suele llamarse igual que la del servidor; Dental es la excepcion.
+$LOCAL_DIR = Join-Path $PSScriptRoot $(if ($cfg.Local) { $cfg.Local } else { $cfg.Carpeta })
 $DEST_DIR  = "/home4/ukrmeumy/public_html/zyntello/$($cfg.Carpeta)"
 $PHP       = "/usr/local/bin/php"
 $RAMA      = $cfg.Rama
