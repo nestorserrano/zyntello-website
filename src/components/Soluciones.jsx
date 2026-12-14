@@ -355,6 +355,9 @@ export const LANDINGS_PUBLICAS = new Set([
   'prestamello', 'erp', 'reportes', 'bancos', 'carwash', 'inteligencia',
   'fiscal', 'abastecimiento', 'rutas', 'caja', 'fiscal-documentos',
   'dashboards-financieros',
+  // 2026-12-13: las tres existían y respondían 200, pero al faltar aquí su tarjeta no enlazaba a
+  // la landing y el sitemap no las declaraba (ni en español ni en sus traducciones).
+  'equipo-ia', 'directorio-politico', 'mensajeria',
 ])
 // ⚠️ `flujocaja` salió el 2026-10-03: dos de sus tres pantallas cobraban 100 USD/año
 // por la misma proyección que el ERP ya da en CxP y en Bancos —mismo servicio—, y su

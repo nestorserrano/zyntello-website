@@ -783,7 +783,7 @@ export const GESTION = [
     pais: null,
     fecha: HOY,
     minutos: 5,
-    resumen: 'En un lavadero, un taller o una clínica el producto es tiempo, y el tiempo no deja rastro si nadie lo registra. Dónde se pierde el dinero.',
+    resumen: 'En un car wash, un taller o una clínica el producto es tiempo, y el tiempo no deja rastro si nadie lo registra. Dónde se pierde el dinero.',
 
     secciones: [
       {
@@ -831,7 +831,7 @@ export const GESTION = [
 
     cierre: {
       titulo: 'Que no se escape ningún servicio',
-      texto: 'Zyntello tiene módulos para lavaderos, talleres y consultas: la orden se abre al empezar, los extras se añaden en el momento y el insumo se descuenta solo.',
+      texto: 'Zyntello tiene módulos para car wash, talleres y consultas: la orden se abre al empezar, los extras se añaden en el momento y el insumo se descuenta solo.',
       ruta: '/carwash/',
     },
     destino: { ruta: '/carwash/', texto: 'Ver Car Wash' },

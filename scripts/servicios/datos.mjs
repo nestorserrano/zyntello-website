@@ -94,7 +94,7 @@ export const SERVICIOS = [
       { pregunta: '¿Cuánto tarda en estar funcionando?', respuesta: 'El mismo día para empezar a operar. Lo que lleva tiempo es cargar tus maestros, y en eso acompañamos.' },
       { pregunta: '¿Sirve para varias empresas?', respuesta: 'Sí, cada una con su contabilidad, su numeración fiscal y sus datos completamente separados.' },
       { pregunta: '¿En qué países funciona?', respuesta: 'RD, Venezuela, Colombia, Guatemala y Costa Rica, cada uno con su impuesto, sus comprobantes y sus reportes oficiales.' },
-      { pregunta: '¿Y si mi negocio es muy particular?', respuesta: 'Hay verticales para restaurante, lavadero, condominios y préstamos; y si el tuyo no está, lo construimos sobre la misma plataforma.' },
+      { pregunta: '¿Y si mi negocio es muy particular?', respuesta: 'Hay verticales para restaurante, car wash, condominios y préstamos; y si el tuyo no está, lo construimos sobre la misma plataforma.' },
       { pregunta: '¿Dónde veo los precios?', respuesta: 'Publicados en la sección de Plataforma de esta misma web, módulo por módulo.' },
     ],
   },

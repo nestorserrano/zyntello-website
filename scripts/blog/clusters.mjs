@@ -73,7 +73,7 @@ export const CLUSTERS = {
   },
   verticales: {
     nombre: 'Por tipo de negocio',
-    entradilla: 'Un restaurante, un condominio, un lavadero y una financiera no tienen el mismo problema. Lo que en uno es un detalle, en otro es el negocio entero.',
+    entradilla: 'Un restaurante, un condominio, un car wash y una financiera no tienen el mismo problema. Lo que en uno es un detalle, en otro es el negocio entero.',
     destino: { ruta: '/#soluciones', texto: 'Ver los 34 módulos' },
     color: '#fb7185',
   },
