@@ -7,7 +7,7 @@ import '../styles/EquipoIA.css'
  *
  * ⚠️ Sin precio a mano: el precio lo decide el admin y lo muestra la landing del módulo
  *    (`/equipo-ia/`), que lo lee de él. Escrito aquí, el primer cambio de precio lo dejaría mintiendo.
- * ⚠️ Solo promete lo que funciona hoy (web, chat y voz). La app Android se nombra «en camino».
+ * ⚠️ Solo promete lo que funciona hoy: web y app Android (chat, voz, reuniones y modo emergencia).
  * ⚠️ La maqueta del teléfono es decorativa (`aria-hidden`): su conversación ya está dicha en el
  *    texto, y un lector de pantalla la leería como si fuera un chat real.
  */
@@ -23,6 +23,7 @@ const PUNTOS = [
   { clave: 'equipoia.punto.2', texto: 'Les escribes o les hablas; si quieres, te responden en voz alta.' },
   { clave: 'equipoia.punto.3', texto: 'Responden con la IA de tu propia cuenta, con tope de gasto mensual.' },
   { clave: 'equipoia.punto.4', texto: 'Cada conversación es solo tuya: ni el dueño de la cuenta la lee.' },
+  { clave: 'equipoia.punto.5', texto: 'Modo emergencia: dices tu frase secreta y avisa a tus contactos con tu ubicación, aunque el teléfono esté bloqueado.' },
 ]
 
 export default function EquipoIA() {
