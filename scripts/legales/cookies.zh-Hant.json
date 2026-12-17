@@ -115,5 +115,10 @@
   "Inteligencia Artificial · ERP · Tecnología Empresarial": "人工智慧 · ERP · 企業技術",
   "Política de Privacidad": "隱私政策",
   "SLA": "SLA",
-  "Avisos de terceros": "第三方聲明"
+  "Avisos de terceros": "第三方聲明",
+  "<strong>Usamos pocas cosas y ninguna sirve para seguirle.</strong> Tres son cookies que hacen falta para que pueda iniciar sesión y trabajar sin que el sistema le expulse; el resto lo guarda su propio navegador: preferencias para que la página se vea como usted la dejó, el catálogo para que cargue rápido y, solo si usa el chat del sitio, un número al azar para que el asistente recuerde la conversación.": "<strong>我們只用很少幾樣東西，沒有一樣用來追蹤您。</strong>其中三個是 Cookie，用於讓您能登入並工作而不被系統踢出；其餘的由您自己的瀏覽器儲存：讓頁面保持您離開時樣子的偏好設定、讓頁面快速載入的目錄，以及僅當您使用網站聊天時、讓助理記住對話的一個隨機編號。",
+  "Junto a las cookies existe el <strong>almacenamiento local</strong> (<code>localStorage</code>), que es parecido pero con una diferencia que importa: <strong>no viaja solo a nuestros servidores</strong> en cada visita, como una cookie. Se queda en su equipo, salvo el número del chat, que la página envía cuando usted escribe al asistente (ver la tabla). Lo incluimos aquí porque, aunque técnicamente no sea una cookie, es información que guardamos en su navegador y usted tiene derecho a saberlo.": "除了 Cookie，還有<strong>本機儲存</strong>（<code>localStorage</code>），二者相似，但有一個重要區別：它<strong>不會像 Cookie 那樣在每次造訪時自動傳送到我們的伺服器</strong>。它留在您的裝置上，只有聊天編號例外：當您給助理寫訊息時，頁面會把它傳送出去（見下表）。我們把它列在這裡，是因為雖然從技術上說它不是 Cookie，但它是我們儲存在您瀏覽器中的資訊，您有權知道。",
+  "Un número al azar que se crea <strong>solo cuando usted escribe en el chat</strong> del sitio, para que el asistente recuerde la conversación si vuelve y para limitar el abuso. Viaja con cada mensaje que usted envía al chat y con el clic en WhatsApp desde el chat. No contiene su nombre ni ningún dato suyo, y no se usa en ninguna otra página. Es almacenamiento local; si lo borra, el chat empieza de cero.": "一個隨機編號，<strong>僅在您於網站聊天中寫訊息時</strong>才會建立，用於在您回來時讓助理記住對話，並限制濫用。它會隨您傳給聊天的每則訊息以及您在聊天中點擊 WhatsApp 時一起傳送。它不包含您的姓名或任何關於您的資料，也不會在其他任何頁面使用。它屬於本機儲存；刪除後，聊天會從頭開始。",
+  "Necesaria para el chat": "聊天所必需",
+  "17 de diciembre de 2026": "2026 年 12 月 17 日"
 }

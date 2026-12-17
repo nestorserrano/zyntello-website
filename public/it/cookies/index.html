@@ -259,9 +259,9 @@ try{
       <h1>Informativa sui cookie</h1>
       <p class="lead">Questa Informativa spiega <strong>che cosa salviamo nel suo browser</strong> quando usa <code>zyntello.com</code> o la piattaforma <code>app.zyntello.com</code>, a che cosa serve ogni elemento, quanto dura e come cancellarlo. È la versione dettagliata della <a href="/it/privacidad/#s14">sezione 14 dell'Informativa sulla Privacy</a>.</p>
       <div class="meta">
-        <span>Ultimo aggiornamento: <strong>10 ottobre 2026</strong></span>
+        <span>Ultimo aggiornamento: <strong>17 dicembre 2026</strong></span>
         <span>In vigore: <strong>dalla sua pubblicazione</strong></span>
-        <span>Versione: <strong>1.0</strong></span>
+        <span>Versione: <strong>1.1</strong></span>
         <span>Lingua originale: <strong>spagnolo</strong></span>
       </div>
     </div>
@@ -290,7 +290,7 @@ try{
 
     <section id="s1">
       <h2 class="sec"><span class="n">1.</span> L'essenziale, in tre frasi</h2>
-      <p><strong>Usiamo cinque cose e nessuna serve a tracciarla.</strong> Tre sono cookie necessari perché lei possa accedere e lavorare senza che il sistema la disconnetta; le altre due sono preferenze che il suo stesso browser conserva perché la pagina resti come l'ha lasciata.</p>
+      <p><strong>Usiamo poche cose e nessuna serve a seguirla.</strong> Tre sono cookie necessari perché lei possa accedere e lavorare senza che il sistema la espella; il resto lo salva il suo stesso browser: preferenze perché la pagina si veda come l'ha lasciata, il catalogo perché si carichi in fretta e, solo se usa la chat del sito, un numero casuale perché l'assistente ricordi la conversazione.</p>
       <p><strong>Non c'è pubblicità, né profilazione, né analitica di terzi.</strong> Non abbiamo Google Analytics, né pixel di Meta, né Hotjar, né alcuno strumento che misuri il suo comportamento. Non vendiamo né cediamo dati di navigazione a nessuno.</p>
       <p><strong>Può cancellarli quando vuole</strong>, dal suo browser, e continuiamo a funzionare — tranne quelli di sessione, senza i quali l'accesso è impossibile, così come non si entra in casa senza chiave.</p>
     </section>
@@ -298,7 +298,7 @@ try{
     <section id="s2">
       <h2 class="sec"><span class="n">2.</span> Che cos'è un cookie, detto senza tecnicismi</h2>
       <p>Un cookie è un file di testo molto piccolo che un sito web salva nel suo browser e che lo stesso sito può rileggere in seguito. Serve perché la pagina <em>ricordi qualcosa</em> da una schermata all'altra: senza, ogni pagina sarebbe la prima — lei accederebbe e, al primo link, sarebbe di nuovo fuori.</p>
-      <p>Accanto ai cookie esiste l'<strong>archiviazione locale</strong> (<code>localStorage</code>), simile ma con una differenza che conta: <strong>non viaggia mai verso i nostri server</strong>. Resta sul suo dispositivo. La includiamo qui perché, pur non essendo tecnicamente un cookie, è informazione che salviamo nel suo browser e lei ha diritto di saperlo.</p>
+      <p>Accanto ai cookie esiste l'<strong>archiviazione locale</strong> (<code>localStorage</code>), simile ma con una differenza che conta: <strong>non viaggia da sola verso i nostri server</strong> a ogni visita, come un cookie. Resta sul suo dispositivo, tranne il numero della chat, che la pagina invia quando lei scrive all'assistente (vedi la tabella). La includiamo qui perché, anche se tecnicamente non è un cookie, è un'informazione che salviamo nel suo browser e lei ha il diritto di saperlo.</p>
     </section>
 
     <section id="s3">
@@ -358,6 +358,13 @@ try{
             <td>Ricordare che lei ha già letto l'avviso in fondo alla pagina, per non mostrarglielo a ogni visita. Conserva solo il segno che l'ha chiuso. Anche questa è archiviazione locale.</td>
             <td>Finché non lo cancella</td>
             <td>Preferenza</td>
+          </tr>
+          <tr>
+            <td><code>zyntello-asistente-visitante</code></td>
+            <td>zyntello.com</td>
+            <td>Un numero casuale creato <strong>solo quando lei scrive nella chat</strong> del sito, perché l'assistente ricordi la conversazione se torna e per limitare gli abusi. Viaggia con ogni messaggio che invia alla chat e con il clic su WhatsApp dalla chat. Non contiene il suo nome né alcun suo dato, e non si usa in nessun'altra pagina. È archiviazione locale; se lo cancella, la chat ricomincia da zero.</td>
+            <td>Finché non lo cancella</td>
+            <td>Necessario per la chat</td>
           </tr>
           <tr>
             <td>Cache del catalogo</td>

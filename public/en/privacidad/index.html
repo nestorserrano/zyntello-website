@@ -258,9 +258,9 @@ try{
       <h1>Privacy Policy</h1>
       <p class="lead">This Policy explains what personal data <strong>Zyntello, S.R.L.</strong> processes through its <code>app.zyntello.com</code> platform and its website, for what purpose, who it shares it with, how long it keeps it and how you can exercise your rights, including the <a href="#s9">deletion request</a>.</p>
       <div class="meta">
-        <span>Last updated: <strong>1 December 2026</strong></span>
+        <span>Last updated: <strong>17 December 2026</strong></span>
         <span>In force: <strong>from its publication</strong></span>
-        <span>Version: <strong><a class="verlink" href="#s20">2.0 — see change log</a></strong></span>
+        <span>Version: <strong><a class="verlink" href="#s20">2.1 — see change log</a></strong></span>
         <span>Original language: <strong>Spanish</strong></span>
       </div>
     </div>
@@ -388,6 +388,12 @@ try{
               <td>Consent and pre-contractual steps</td>
             </tr>
             <tr>
+              <td><strong>Website assistant</strong></td>
+              <td>What the visitor writes in the <code>zyntello.com</code> chat and the assistant's replies; a <strong>random number</strong> stored in their browser to remember the conversation; an <strong>encrypted fingerprint of the IP address</strong> (not the address itself); the page language; the <strong>name and WhatsApp number only if the visitor gives them</strong> so that we can write to them, and whether they tapped the WhatsApp link from the chat.</td>
+              <td>Answering questions about products and prices, preventing abuse of the chat, contacting those who ask for it and counting how many enquiries move on to WhatsApp.</td>
+              <td>Consent, pre-contractual steps and legitimate interest (abuse control and measurement)</td>
+            </tr>
+            <tr>
               <td><strong>Marketing</strong></td>
               <td>Email address and a record of the date, time and source of consent.</td>
               <td>Sending news and commercial communications, only with prior consent.</td>
@@ -448,6 +454,7 @@ try{
             <tr><td><strong>WhatsApp / Meta Platforms</strong></td><td>The recipient's phone number and the content of the message, <strong>only if the Subscriber enables the integration</strong>.</td><td>Sending messages initiated by the Subscriber. <a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">Policy</a></td></tr>
             <tr><td><strong>Outbound email provider</strong></td><td>The recipient's address and the content of the message.</td><td>Delivery of transactional emails and documents.</td></tr>
             <tr><td><strong>Artificial intelligence providers</strong></td><td>The image or text of the document to be read, when the Subscriber enables that feature with their own credentials.</td><td>Assisted extraction of invoice data (see section 16).</td></tr>
+            <tr><td><strong>Anthropic</strong> (United States)</td><td>The text of the conversation with the website assistant, including whatever the visitor writes in it, and the public information about our products. <strong>It does not receive the IP address or the number stored in the browser.</strong></td><td>Generating the website assistant's replies. <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Policy</a></td></tr>
             <tr><td><strong>Tax authorities</strong></td><td>The tax document data required by law.</td><td>Validation and transmission of electronic tax documents.</td></tr>
             <tr><td><strong>Credit bureaus</strong></td><td>The applicant's identification, using the Subscriber's own credentials and under their own authorisation.</td><td>Credit history searches in the Prestamello module.</td></tr>
             <tr><td><strong>Map provider</strong> (OpenStreetMap, Google Maps, HERE or Mapbox, as the Subscriber chooses)</td><td>The addresses and coordinates of a route's stops. Neither the customer's name nor the contents of the order are sent to them.</td><td>Turning an address into coordinates, calculating distances and plotting the journey, when the Subscriber uses the Route Planner.</td></tr>
@@ -500,6 +507,7 @@ try{
             <tr><td>Subscriber account and operating data</td><td>For as long as the subscription is active, plus <strong>60 days</strong> after termination to allow export. They are then deleted. We notify you by email on the day of termination, after 30 days and one week before deletion; if you subscribe again before then, nothing is deleted.</td></tr>
             <tr><td>Billing data and tax documents</td><td><strong>10 years</strong>, or whatever period the applicable tax rules impose if different.</td></tr>
             <tr><td>Position history of a route (Route Planner)</td><td><strong>90 days</strong> from the closing of the route. After that only the route summary is kept —stops, arrival and departure times, distance and the outcome of each delivery or visit—, which is what compliance reports need, and <strong>the point-by-point trail is deleted</strong>, which is the data that would allow a person's journey to be reconstructed. If the Subscriber does not enable tracking, no position history is generated at all.</td></tr>
+            <tr><td>Conversations with the website assistant, with any contact details the visitor left</td><td><strong>12 months</strong> from the last activity. After that they are <strong>deleted automatically</strong> by a scheduled process.</td></tr>
             <tr><td>Technical records and audit log</td><td><strong>12 months</strong>, unless they are needed longer to investigate a security incident.</td></tr>
             <tr><td>Demonstration account</td><td>It is <strong>deleted automatically every day</strong> by a scheduled process.</td></tr>
             <tr><td>Backups</td><td>A <strong>30-day</strong> rotation cycle. Deleted data disappears from the backups once the cycle completes.</td></tr>
@@ -672,6 +680,15 @@ try{
         <li>The feature is <strong>optional</strong>, is off by default, and requires the Subscriber to enable it with their own credentials from the artificial intelligence provider.</li>
         <li><strong>We do not use Subscribers' data to train models of our own.</strong> Processing by the artificial intelligence provider is governed by the terms the Subscriber has accepted with that provider.</li>
       </ul>
+
+      <h3>17.1. The website assistant</h3>
+      <p>The <code>zyntello.com</code> chat is answered by <strong>Alma, an artificial intelligence assistant</strong>, not a person. She answers with the public information about our products and prices, may make mistakes and <strong>does not close contracts or make decisions</strong>: the final terms are confirmed by a member of our team. If she cannot answer, she offers you to write to us on WhatsApp.</p>
+      <ul>
+        <li>To answer, the text of the conversation is sent to <strong>Anthropic</strong> (section 5). <strong>We do not use these conversations to train models.</strong></li>
+        <li>A member of our team may read the conversation to improve the answers or, if you left your contact details, to write to you. We do not ask for your name or number unless you want us to contact you.</li>
+        <li>If you turn on the <strong>voice</strong>, reading aloud is done by your own browser with its voices; some browsers send that text to their provider to produce the voice.</li>
+        <li>You can ask us to delete your conversation by writing to <a href="mailto:info@zyntello.com">info@zyntello.com</a>; otherwise it is deleted automatically after 12 months without activity (section 8).</li>
+      </ul>
     </section>
 
     <section id="s18">
@@ -703,6 +720,11 @@ try{
             <tr><th>Version</th><th>Date</th><th>Changes</th></tr>
           </thead>
           <tbody>
+            <tr>
+              <td>2.1 <span class="vig">In force from its publication</span></td>
+              <td>17 December 2026</td>
+              <td><strong>The website's artificial intelligence assistant.</strong> The <code>zyntello.com</code> chat is now answered by Alma, an AI assistant. The data it processes are declared (section <strong>3</strong>): the conversation, a random number stored in the browser, an encrypted fingerprint of the IP address, the name and WhatsApp number only if the visitor gives them, and whether they tapped WhatsApp from the chat. <strong>Anthropic</strong> is added as a recipient (section <strong>5</strong>), conversations are kept for <strong>12 months</strong> from the last activity (section <strong>8</strong>) and section <strong>17.1</strong> explains how it works. Nothing changes in the Platform or in the purposes already declared; the change in version 2.0 still takes effect on 31 December 2026.</td>
+            </tr>
             <tr>
               <td>2.0 <span class="vig">In force from 31 December 2026</span></td>
               <td>1 December 2026</td>
