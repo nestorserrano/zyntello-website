@@ -509,8 +509,38 @@ const NODOS = {
 }
 
 // ─── Utilidades ───────────────────────────────────────────────────────────────
+/* ⚠️⚠️ Se ESCAPA antes de poner las negritas: el texto ya no es solo del árbol, también viene de la IA
+   (Alma) y del visitante, y se pinta con `dangerouslySetInnerHTML`. Sin escapar, una respuesta con
+   `<img onerror=…>` se ejecutaría en zyntello.com. */
 const bold = (texto) =>
-  texto.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+  String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+
+// ─── Alma, el asistente con IA (IA Team, team.zyntello.com) ──────────────────
+/* El chat contesta con Alma; el árbol de opciones de arriba queda de RESPALDO: si Alma no puede
+   contestar (tope de gasto, sin red, demasiadas preguntas seguidas), se ofrecen las opciones y
+   WhatsApp, como antes. El visitante nunca se queda sin camino. */
+const TEAM = (import.meta.env.VITE_TEAM_URL || 'https://team.zyntello.com').replace(/\/$/, '')
+// En local (.env.development.local) va por el proxy de vite.config.js: el CORS de team admite solo zyntello.com.
+const API_ALMA = import.meta.env.VITE_ASISTENTE_API || `${TEAM}/api/publico/asistente`
+const ORIGEN_TEAM = new URL(TEAM).origin
+const VISTA_ALMA = `${TEAM}/alma3d/vista.html?p=alma`
+const RETRATO_ALMA = `${TEAM}/modelos/alma-retrato.png`
+
+/* El visitante es anónimo: un UUID guardado en este navegador, para que Alma recuerde la conversación
+   y el servidor cuente sus mensajes. No identifica a nadie. */
+function idVisitante() {
+  try {
+    let id = localStorage.getItem('zyntello-asistente-visitante')
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('zyntello-asistente-visitante', id) }
+    return id
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+// La voz del navegador por idioma del sitio (el criollo haitiano casi nunca trae voz: cae al francés).
+const VOZ_IDIOMA = { es: 'es', en: 'en', fr: 'fr', it: 'it', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ar: 'ar', ht: 'fr' }
 
 const NUMERO_WA = NUMERO
 const OPCION_OTRO = '✏️ Otro, prefiero escribirlo...'
@@ -536,6 +566,68 @@ export default function WhatsAppChat() {
   const [destinoOtro, setDestinoOtro] = useState(null)  // nodo al que ir tras escribir
   const inputRef = useRef(null)
   const bottomRef = useRef(null)
+
+  // Alma: `respaldo` = ya no pudo contestar y manda el árbol de opciones.
+  const [respaldo, setRespaldo] = useState(false)
+  const [voz, setVoz] = useState(false)
+  const [listo3d, setListo3d] = useState(false)
+  const marco3d = useRef(null)
+  const quieto = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  // Órdenes a la Alma 3D del iframe (estado, hablar, palabra, callar). Sin 3D, no hace nada.
+  const ordenar = (orden, args = []) => marco3d.current?.contentWindow?.postMessage({ orden, args }, ORIGEN_TEAM)
+
+  useEffect(() => {
+    const alAvisar = (e) => {
+      if (e.origin !== ORIGEN_TEAM || e.source !== marco3d.current?.contentWindow) return
+      if (e.data?.personaje === 'listo') setListo3d(true)
+    }
+    window.addEventListener('message', alAvisar)
+    return () => window.removeEventListener('message', alAvisar)
+  }, [])
+
+  // Al cerrar el panel se calla: una voz que sigue sonando sin la ventana abierta asusta.
+  // El iframe se rehace en cada apertura: hasta que vuelva a avisar «listo», el retrato.
+  useEffect(() => { if (!abierto) { window.speechSynthesis?.cancel(); setListo3d(false) } }, [abierto])
+
+  const decir = (texto) => {
+    const limpio = String(texto).replace(/\*\*/g, '')
+    if (!voz || !window.speechSynthesis) { ordenar('estado', ['esperando']); return }
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(limpio)
+    u.lang = VOZ_IDIOMA[idioma] || 'es'
+    let palabra = 0
+    u.onstart = () => ordenar('hablar', [limpio, 1])
+    u.onboundary = (e) => { if (e.name === 'word') ordenar('palabra', [palabra++, e.charLength || 0]) }
+    u.onend = u.onerror = () => { ordenar('callar'); ordenar('estado', ['esperando']) }
+    window.speechSynthesis.speak(u)
+  }
+
+  const preguntarAlma = async (texto, nuevoHistorial) => {
+    setEsperando(true)
+    ordenar('estado', ['pensando'])
+    let d = null
+    try {
+      const r = await fetch(API_ALMA, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ visitante: idVisitante(), texto, clave: crypto.randomUUID(), idioma }),
+        signal: AbortSignal.timeout(60000),
+      })
+      d = r.ok ? await r.json() : null
+    } catch { /* sin red o sin respuesta: se trata igual que «no pudo» */ }
+    setEsperando(false)
+
+    if (d?.ok && d.texto) {
+      await agregarMensaje('bot', d.texto)
+      decir(d.texto)
+      return
+    }
+    ordenar('estado', ['esperando'])
+    await agregarMensaje('bot', d?.texto || t('chat.alma.no-puede', 'Ahora mismo no puedo responderte. Elige una opción y te atendemos por WhatsApp.'))
+    setRespaldo(true)
+    await cargarNodo('inicio', nuevoHistorial)
+  }
 
   /* El botón se puede ARRASTRAR para destapar lo que tenga debajo (pedido por el director técnico el
      2026-11-24: en el teléfono tapaba el «Conoce más» de las tarjetas).
@@ -588,7 +680,8 @@ export default function WhatsAppChat() {
 
   useEffect(() => {
     if (abierto && mensajes.length === 0) {
-      cargarNodo('inicio')
+      if (respaldo) cargarNodo('inicio')
+      else agregarMensaje('bot', t('chat.alma.saludo', '¡Hola! Soy **Alma**, del equipo de Zyntello. Pregúntame lo que quieras sobre nuestras soluciones y precios.'))
     }
   }, [abierto])
 
@@ -698,7 +791,13 @@ export default function WhatsAppChat() {
       return
     }
 
-    // ── Texto libre fuera de flujo: ir directo a WhatsApp ─────────────────────
+    // ── Texto libre: lo contesta Alma, salvo que ya haya caído al respaldo ────
+    if (!respaldo) {
+      await preguntarAlma(msg, nuevoHistorial)
+      return
+    }
+
+    // ── Respaldo: texto libre fuera de flujo, directo a WhatsApp ──────────────
     setEsperando(true)
     await new Promise(r => setTimeout(r, 800))
     setEsperando(false)
@@ -733,27 +832,51 @@ export default function WhatsAppChat() {
             style={{ width: 'min(360px, calc(100vw - 2rem))', background: 'var(--zy-tarjeta)', border: '1px solid var(--zy-borde-medio)', display: 'flex', flexDirection: 'column' }}>
 
             {/* Cabecera */}
-            <div className="d-flex align-items-center justify-content-between px-4 py-3" style={{ background: '#075e54' }}>
-              <div className="d-flex align-items-center gap-3">
-                <div className="rounded-circle fw-black text-white d-flex align-items-center justify-content-center"
-                  style={{ width: 42, height: 42, background: '#128c7e', fontSize: '1.1rem', flexShrink: 0 }}>Z</div>
-                <div>
-                  <div className="fw-bold text-white" style={{ fontSize: '0.95rem', lineHeight: 1.2 }}>Zyntello</div>
-                  <div style={{ fontSize: '0.75rem', color: '#a7f3d0' }}>● {t('chat.ui.en-linea', 'En línea · Responde rápido')}</div>
-                </div>
+            <div className="d-flex align-items-center justify-content-between px-4 py-3" style={{ background: 'linear-gradient(135deg, #10568c, #6366f1)' }}>
+              <div>
+                <div className="fw-bold text-white" style={{ fontSize: '0.95rem', lineHeight: 1.2 }}>Alma · Zyntello</div>
+                <div style={{ fontSize: '0.75rem', color: '#c7d2fe' }}>● {respaldo
+                  ? t('chat.ui.en-linea', 'En línea · Responde rápido')
+                  : t('chat.alma.estado', 'Asistente con inteligencia artificial')}</div>
               </div>
-              <button onClick={() => setAbierto(false)}
-                style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer', padding: 0, lineHeight: 1 }}>✕</button>
+              <div className="d-flex align-items-center gap-3">
+                {'speechSynthesis' in window && (
+                  <button onClick={() => { if (voz) window.speechSynthesis.cancel(); setVoz(!voz) }}
+                    aria-pressed={voz} title={t('chat.alma.voz', 'Responder con voz')} aria-label={t('chat.alma.voz', 'Responder con voz')}
+                    style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.1rem', cursor: 'pointer', padding: 0, lineHeight: 1, opacity: voz ? 1 : 0.6 }}>
+                    {voz ? '🔊' : '🔇'}
+                  </button>
+                )}
+                <a href={`https://wa.me/${NUMERO_WA}`} target="_blank" rel="noopener noreferrer"
+                  title={t('chat.alma.whatsapp', 'Escribir por WhatsApp')} aria-label={t('chat.alma.whatsapp', 'Escribir por WhatsApp')}
+                  style={{ color: '#fff', lineHeight: 0 }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.25.69-1.45 1.32-2 1.4-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.93-4.29-5.08-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18.01.43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.64-.07.17-.2.74-.87.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.18 1.42z"/></svg>
+                </a>
+                <button onClick={() => setAbierto(false)} aria-label={t('a11y.cerrar', 'Cerrar')}
+                  style={{ background: 'none', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer', padding: 0, lineHeight: 1 }}>✕</button>
+              </div>
+            </div>
+
+            {/* Alma en 3D (team.zyntello.com/alma3d): se carga solo al abrir el panel. Hasta que avisa
+                «listo» —o si el visitante pidió menos movimiento— se ve su retrato. */}
+            <div style={{ position: 'relative', height: 150, background: 'radial-gradient(circle at 50% 80%, rgba(99,102,241,0.22), transparent 70%)' }}>
+              {!listo3d && (
+                <img src={RETRATO_ALMA} alt="Alma" style={{ position: 'absolute', left: '50%', bottom: 0, height: 140, transform: 'translateX(-50%)' }} />
+              )}
+              {!quieto && (
+                <iframe ref={marco3d} src={VISTA_ALMA} title="Alma" loading="lazy" allowtransparency="true"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: 'transparent', opacity: listo3d ? 1 : 0, transition: 'opacity 0.4s' }} />
+              )}
             </div>
 
             {/* Mensajes */}
             <div className="px-3 py-3 d-flex flex-column gap-2"
-              style={{ overflowY: 'auto', maxHeight: 320, background: 'var(--zy-fondo)', scrollbarWidth: 'thin' }}>
+              style={{ overflowY: 'auto', maxHeight: 'min(280px, 38vh)', background: 'var(--zy-fondo)', scrollbarWidth: 'thin' }}>
               {mensajes.map(m => (
                 <div key={m.id} className={`d-flex ${m.tipo === 'user' ? 'justify-content-end' : 'justify-content-start'}`}>
                   <div className="px-3 py-2"
                     style={{
-                      maxWidth: '85%', color: 'var(--zy-texto)', fontSize: '0.875rem', lineHeight: 1.55,
+                      maxWidth: '85%', color: 'var(--zy-texto)', fontSize: '0.875rem', lineHeight: 1.55, whiteSpace: 'pre-line',
                       background: m.tipo === 'user' ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.06)',
                       borderRadius: m.tipo === 'user' ? '16px 4px 16px 16px' : '4px 16px 16px 16px'
                     }}
@@ -802,6 +925,15 @@ export default function WhatsAppChat() {
                 </div>
               )}
 
+              {/* Quien prefiere el chat de opciones de siempre lo tiene a un toque. */}
+              {!respaldo && !esperando && (
+                <button onClick={() => { setRespaldo(true); cargarNodo('inicio') }}
+                  className="align-self-start"
+                  style={{ background: 'none', border: 'none', padding: 0, color: 'var(--zy-indigo-claro)', fontSize: '0.78rem', cursor: 'pointer', textDecoration: 'underline' }}>
+                  {t('chat.alma.opciones', 'Prefiero elegir de una lista')}
+                </button>
+              )}
+
               <div ref={bottomRef} />
             </div>
 
@@ -827,7 +959,7 @@ export default function WhatsAppChat() {
               />
               <button onClick={enviarLibre}
                 className="rounded-3 d-flex align-items-center justify-content-center"
-                style={{ background: '#25d366', border: 'none', width: 44, height: 44, flexShrink: 0, cursor: 'pointer' }}>
+                style={{ background: '#6366f1', border: 'none', width: 44, height: 44, flexShrink: 0, cursor: 'pointer' }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                 </svg>
@@ -852,15 +984,16 @@ export default function WhatsAppChat() {
             onPointerUp={soltar}
             onPointerCancel={soltar}
             className="rounded-circle d-flex align-items-center justify-content-center"
-            style={{ width: 62, height: 62, background: '#25d366', border: 'none', boxShadow: '0 4px 20px rgba(37,211,102,0.45)', cursor: 'grab', position: 'relative', transition: 'transform 0.2s', touchAction: 'none' }}
+            aria-label={abierto ? t('a11y.cerrar', 'Cerrar') : t('chat.alma.abrir', 'Hablar con Alma')}
+            style={{ width: 62, height: 62, background: abierto ? '#6366f1' : '#fff', border: '2px solid #6366f1', boxShadow: '0 4px 20px rgba(99,102,241,0.45)', cursor: 'grab', position: 'relative', transition: 'transform 0.2s', touchAction: 'none', overflow: 'hidden', padding: 0 }}
             onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
             onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
             {pulso && (
-              <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#25d366', opacity: 0.45, animation: 'pulso 1.6s ease-out infinite' }} />
+              <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#6366f1', opacity: 0.45, animation: 'pulso 1.6s ease-out infinite' }} />
             )}
             {abierto
               ? <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-              : <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              : <img src={RETRATO_ALMA} alt="" draggable="false" style={{ width: 62, height: 62, position: 'relative', transform: 'scale(1.6) translateY(17%)' }} />
             }
           </button>
         </div>
