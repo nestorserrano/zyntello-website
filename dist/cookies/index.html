@@ -264,9 +264,9 @@ try{
         <a href="/privacidad/#s14">sección 14 de la Política de Privacidad</a>.
       </p>
       <div class="meta">
-        <span>Última actualización: <strong>10 de octubre de 2026</strong></span>
+        <span>Última actualización: <strong>17 de diciembre de 2026</strong></span>
         <span>Vigencia: <strong>desde su publicación</strong></span>
-        <span>Versión: <strong>1.0</strong></span>
+        <span>Versión: <strong>1.1</strong></span>
         <span>Idioma original: <strong>español</strong></span>
       </div>
     </div>
@@ -295,10 +295,11 @@ try{
     <section id="s1">
       <h2 class="sec"><span class="n">1.</span> Lo esencial, en tres frases</h2>
       <p>
-        <strong>Usamos cinco cosas y ninguna sirve para seguirle.</strong> Tres son cookies que
-        hacen falta para que pueda iniciar sesión y trabajar sin que el sistema le expulse; las
-        otras dos son preferencias que su propio navegador guarda para que la página se vea como
-        usted la dejó.
+        <strong>Usamos pocas cosas y ninguna sirve para seguirle.</strong> Tres son cookies que
+        hacen falta para que pueda iniciar sesión y trabajar sin que el sistema le expulse; el
+        resto lo guarda su propio navegador: preferencias para que la página se vea como usted la
+        dejó, el catálogo para que cargue rápido y, solo si usa el chat del sitio, un número al
+        azar para que el asistente recuerde la conversación.
       </p>
       <p>
         <strong>No hay publicidad, ni perfilado, ni analítica de terceros.</strong> No tenemos
@@ -323,7 +324,9 @@ try{
       <p>
         Junto a las cookies existe el <strong>almacenamiento local</strong>
         (<code>localStorage</code>), que es parecido pero con una diferencia que importa:
-        <strong>nunca viaja a nuestros servidores</strong>. Se queda en su equipo. Lo incluimos
+        <strong>no viaja solo a nuestros servidores</strong> en cada visita, como una cookie. Se queda
+        en su equipo, salvo el número del chat, que la página envía cuando usted escribe al
+        asistente (ver la tabla). Lo incluimos
         aquí porque, aunque técnicamente no sea una cookie, es información que guardamos en su
         navegador y usted tiene derecho a saberlo.
       </p>
@@ -418,6 +421,19 @@ try{
             </td>
             <td>Hasta que la borre</td>
             <td>Preferencia</td>
+          </tr>
+          <tr>
+            <td><code>zyntello-asistente-visitante</code></td>
+            <td>zyntello.com</td>
+            <td>
+              Un número al azar que se crea <strong>solo cuando usted escribe en el chat</strong>
+              del sitio, para que el asistente recuerde la conversación si vuelve y para limitar el
+              abuso. Viaja con cada mensaje que usted envía al chat y con el clic en WhatsApp desde
+              el chat. No contiene su nombre ni ningún dato suyo, y no se usa en ninguna otra
+              página. Es almacenamiento local; si lo borra, el chat empieza de cero.
+            </td>
+            <td>Hasta que la borre</td>
+            <td>Necesaria para el chat</td>
           </tr>
           <tr>
             <td>Caché del catálogo</td>

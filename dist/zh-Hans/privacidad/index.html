@@ -258,9 +258,9 @@ try{
       <h1>隐私政策</h1>
       <p class="lead">本政策说明 <strong>Zyntello, S.R.L.</strong> 通过其平台 <code>app.zyntello.com</code> 和网站处理哪些个人数据、用于什么目的、与谁共享、保留多久，以及您如何行使自己的权利，包括<a href="#s9">数据删除申请</a>。</p>
       <div class="meta">
-        <span>最后更新： <strong>2026 年 12 月 1 日</strong></span>
+        <span>最后更新： <strong>2026 年 12 月 17 日</strong></span>
         <span>生效： <strong>自发布之日起</strong></span>
-        <span>版本： <strong><a class="verlink" href="#s20">2.0 — 参见变更记录</a></strong></span>
+        <span>版本： <strong><a class="verlink" href="#s20">2.1 — 参见变更记录</a></strong></span>
         <span>原始语言： <strong>西班牙语</strong></span>
       </div>
     </div>
@@ -388,6 +388,12 @@ try{
               <td>同意与订约前措施</td>
             </tr>
             <tr>
+              <td><strong>网站助手</strong></td>
+              <td>访客在 <code>zyntello.com</code> 聊天中写下的内容和助手的回复；保存在其浏览器中、用于记住对话的一个<strong>随机编号</strong>；<strong>IP 地址的加密指纹</strong>（不是地址本身）；页面语言；<strong>仅当访客主动提供时的姓名和 WhatsApp 号码</strong>，以便我们联系他；以及他是否在聊天中点了 WhatsApp 链接。</td>
+              <td>回答有关产品和价格的问题，防止聊天被滥用，联系提出请求的人，并统计有多少咨询转到了 WhatsApp。</td>
+              <td>同意、订约前措施和正当利益（防止滥用与统计）</td>
+            </tr>
+            <tr>
               <td><strong>营销</strong></td>
               <td>电子邮箱，以及同意的日期、时间和来源记录。</td>
               <td>发送动态与商业通讯，仅在事先取得同意的情况下进行。</td>
@@ -448,6 +454,7 @@ try{
             <tr><td><strong>WhatsApp / Meta Platforms</strong></td><td>收件人的电话号码与消息内容，<strong>仅在订阅方启用该集成时</strong>。</td><td>发送由订阅方发起的消息。<a href="https://www.whatsapp.com/legal/privacy-policy" rel="noopener">政策</a></td></tr>
             <tr><td><strong>外发邮件服务商</strong></td><td>收件人地址与消息内容。</td><td>投递交易类邮件与文档。</td></tr>
             <tr><td><strong>人工智能服务商</strong></td><td>待识别单据的图像或文本，仅当订阅方以其自有凭据启用该功能时。</td><td>发票数据的辅助提取（见第 16 节）。</td></tr>
+            <tr><td><strong>Anthropic</strong>（美国）</td><td>与网站助手的对话文本（包括访客在其中写下的任何内容），以及我们产品的公开信息。<strong>它不会收到 IP 地址，也不会收到保存在浏览器中的编号。</strong></td><td>生成网站助手的回复。<a href="https://www.anthropic.com/legal/privacy" rel="noopener">政策</a></td></tr>
             <tr><td><strong>税务主管机关</strong></td><td>法规要求的税务凭证数据。</td><td>电子税务凭证的校验与报送。</td></tr>
             <tr><td><strong>征信机构</strong></td><td>申请人的身份信息，使用订阅方自有的凭据并在其授权下进行。</td><td>在 Prestamello 模块中查询征信记录。</td></tr>
             <tr><td><strong>地图服务商</strong>（OpenStreetMap、Google Maps、HERE 或 Mapbox，由订阅方选择）</td><td>路线各站点的地址与坐标。不会向其发送客户名称或订单内容。</td><td>在订阅方使用路线规划模块时，将地址转换为坐标、计算距离并绘制路线。</td></tr>
@@ -500,6 +507,7 @@ try{
             <tr><td>订阅方的账户与业务数据</td><td>订阅有效期内，外加终止后<strong>60 天</strong>以便导出。之后予以删除。我们会在终止当天、终止后 30 天以及删除前一周通过电子邮件通知您；如果您在此之前重新订阅，则不会删除任何数据。</td></tr>
             <tr><td>开票数据与税务凭证</td><td><strong>10 年</strong>，若适用税务法规另有规定则按其规定。</td></tr>
             <tr><td>路线的位置历史记录（路线规划）</td><td>自路线关闭起<strong>90 天</strong>。此后仅保留路线摘要——站点、到达与离开时间、距离以及每次送货或拜访的结果——这是履约报告所必需的，同时<strong>删除逐点轨迹</strong>，因为正是它可以还原一个人的行程。如果订阅方未启用跟踪，则不会产生任何位置历史记录。</td></tr>
+            <tr><td>与网站助手的对话，以及访客留下的联系方式（如有）</td><td>自最后一次活动起 <strong>12 个月</strong>。之后由定时程序<strong>自动删除</strong>。</td></tr>
             <tr><td>技术日志与审计日志</td><td><strong>12 个月</strong>，除非因调查安全事件需要保留更久。</td></tr>
             <tr><td>演示账户</td><td>通过定时任务<strong>每天自动删除</strong>。</td></tr>
             <tr><td>备份</td><td><strong>30 天</strong>轮换周期。已删除的数据在一个周期结束时从备份中消失。</td></tr>
@@ -672,6 +680,15 @@ try{
         <li>该功能为<strong>可选</strong>，默认关闭，需由订阅方以其自有的人工智能服务商凭据启用。</li>
         <li><strong>我们不使用订阅方的数据训练自有模型。</strong>人工智能服务商所进行的处理，受订阅方与该服务商约定的条款约束。</li>
       </ul>
+
+      <h3>17.1. 网站助手</h3>
+      <p><code>zyntello.com</code> 的聊天由 <strong>Alma——一位人工智能助手</strong>接待，而不是真人。她根据我们产品和价格的公开信息作答，可能出错，并且<strong>不签订合同，也不做决定</strong>：最终条件由团队成员确认。如果她无法回答，会建议您通过 WhatsApp 联系我们。</p>
+      <ul>
+        <li>为了作答，对话文本会发送给 <strong>Anthropic</strong>（第 5 节）。<strong>我们不会用这些对话训练模型。</strong></li>
+        <li>团队成员可能会阅读对话，以改进回答；如果您留下了联系方式，也会据此联系您。除非您希望我们联系您，否则我们不会询问您的姓名或号码。</li>
+        <li>如果您开启<strong>语音</strong>，朗读由您自己的浏览器用其语音完成；部分浏览器会把该文本发送给其服务商以生成语音。</li>
+        <li>您可以写信至 <a href="mailto:info@zyntello.com">info@zyntello.com</a> 要求我们删除您的对话；否则，对话在 12 个月无活动后自动删除（第 8 节）。</li>
+      </ul>
     </section>
 
     <section id="s18">
@@ -703,6 +720,11 @@ try{
             <tr><th>版本</th><th>日期</th><th>变更内容</th></tr>
           </thead>
           <tbody>
+            <tr>
+              <td>2.1 <span class="vig">自发布之日起生效</span></td>
+              <td>2026 年 12 月 17 日</td>
+              <td><strong>网站的人工智能助手。</strong><code>zyntello.com</code> 的聊天现由人工智能助手 Alma 接待。现声明其处理的数据（第 <strong>3</strong> 节）：对话内容、保存在浏览器中的随机编号、IP 地址的加密指纹、仅当访客主动提供时的姓名和 WhatsApp 号码，以及其是否在聊天中点了 WhatsApp。新增 <strong>Anthropic</strong> 为接收方（第 <strong>5</strong> 节），对话自最后一次活动起保存 <strong>12 个月</strong>（第 <strong>8</strong> 节），第 <strong>17.1</strong> 节说明其运作方式。平台及已声明的目的均无变化；2.0 版的变更仍于 2026 年 12 月 31 日生效。</td>
+            </tr>
             <tr>
               <td>2.0 <span class="vig">自 2026 年 12 月 31 日起施行</span></td>
               <td>2026 年 12 月 1 日</td>

@@ -262,9 +262,9 @@ try{
         for, how long it lasts and how to delete it. It is the detailed version of
         <a href="/en/privacidad/#s14">section 14 of the Privacy Policy</a>.</p>
       <div class="meta">
-        <span>Last updated: <strong>10 October 2026</strong></span>
+        <span>Last updated: <strong>17 December 2026</strong></span>
         <span>In force: <strong>from its publication</strong></span>
-        <span>Version: <strong>1.0</strong></span>
+        <span>Version: <strong>1.1</strong></span>
         <span>Original language: <strong>Spanish</strong></span>
       </div>
     </div>
@@ -293,9 +293,7 @@ try{
 
     <section id="s1">
       <h2 class="sec"><span class="n">1.</span> The essentials, in three sentences</h2>
-      <p><strong>We use five things and none of them is for tracking you.</strong> Three are cookies
-        needed so that you can sign in and work without the system throwing you out; the other two
-        are preferences your own browser stores so the page looks the way you left it.</p>
+      <p><strong>We use few things and none of them is for tracking you.</strong> Three are cookies needed so that you can log in and work without the system throwing you out; the rest is stored by your own browser: preferences so that the page looks the way you left it, the catalogue so that it loads fast and, only if you use the site's chat, a random number so that the assistant remembers the conversation.</p>
       <p><strong>There is no advertising, no profiling and no third-party analytics.</strong> We have
         no Google Analytics, no Meta pixel, no Hotjar and no tool that measures your behaviour. We
         do not sell or share browsing data with anyone.</p>
@@ -310,11 +308,7 @@ try{
         site can read back later. It lets the page <em>remember something</em> from one screen to
         the next, because without it every page would be the first one: you would sign in and, on
         clicking any link, you would be out again.</p>
-      <p>Alongside cookies there is <strong>local storage</strong>
-        (<code>localStorage</code>), which is similar but with one difference that matters:
-        <strong>it never travels to our servers</strong>. It stays on your device. We include it
-        here because, although technically it is not a cookie, it is information we store in your
-        browser and you have a right to know about it.</p>
+      <p>Alongside cookies there is <strong>local storage</strong> (<code>localStorage</code>), which is similar but with a difference that matters: <strong>it does not travel to our servers by itself</strong> on every visit, as a cookie does. It stays on your device, except for the chat number, which the page sends when you write to the assistant (see the table). We include it here because, although technically it is not a cookie, it is information we store in your browser and you have the right to know.</p>
     </section>
 
     <section id="s3">
@@ -393,6 +387,13 @@ try{
               storage too.</td>
             <td>Until you delete it</td>
             <td>Preference</td>
+          </tr>
+          <tr>
+            <td><code>zyntello-asistente-visitante</code></td>
+            <td>zyntello.com</td>
+            <td>A random number created <strong>only when you write in the site's chat</strong>, so that the assistant remembers the conversation if you come back and to limit abuse. It travels with every message you send to the chat and with a tap on WhatsApp from the chat. It does not contain your name or any data about you, and it is not used on any other page. It is local storage; if you delete it, the chat starts from scratch.</td>
+            <td>Until you delete it</td>
+            <td>Needed for the chat</td>
           </tr>
           <tr>
             <td>Catalogue cache</td>

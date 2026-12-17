@@ -259,9 +259,9 @@ try{
       <h1>Cookie 政策</h1>
       <p class="lead">本政策说明您使用 <code>zyntello.com</code> 或 <code>app.zyntello.com</code> 平台时，<strong>我们在您的浏览器中保存了什么</strong>、每一项的用途、保存多久以及如何删除。这是<a href="/zh-Hans/privacidad/#s14">隐私政策第 14 节</a>的详细版本。</p>
       <div class="meta">
-        <span>最后更新： <strong>2026年10月10日</strong></span>
+        <span>最后更新： <strong>2026 年 12 月 17 日</strong></span>
         <span>生效： <strong>自发布之日起</strong></span>
-        <span>版本： <strong>1.0</strong></span>
+        <span>版本： <strong>1.1</strong></span>
         <span>原始语言： <strong>西班牙语</strong></span>
       </div>
     </div>
@@ -290,7 +290,7 @@ try{
 
     <section id="s1">
       <h2 class="sec"><span class="n">1.</span> 三句话讲清要点</h2>
-      <p><strong>我们用了五样东西，没有一样用于追踪您。</strong>其中三个是 Cookie，让您能够登录并持续工作而不被系统踢出；另外两个是您自己的浏览器保存的偏好设置，让页面保持您离开时的样子。</p>
+      <p><strong>我们只用很少几样东西，没有一样用来追踪您。</strong>其中三个是 Cookie，用于让您能登录并工作而不被系统踢出；其余的由您自己的浏览器保存：让页面保持您离开时样子的偏好设置、让页面快速加载的目录，以及仅当您使用网站聊天时、让助手记住对话的一个随机编号。</p>
       <p><strong>没有广告，没有用户画像，没有第三方分析。</strong>我们没有 Google Analytics，没有 Meta 像素，没有 Hotjar，也没有任何衡量您行为的工具。我们不向任何人出售或转让浏览数据。</p>
       <p><strong>您随时可以在浏览器中删除它们</strong>，我们照常运行——会话 Cookie 除外，没有它就无法登录，正如没有钥匙就进不了家门。</p>
     </section>
@@ -298,7 +298,7 @@ try{
     <section id="s2">
       <h2 class="sec"><span class="n">2.</span> 什么是 Cookie，不讲术语</h2>
       <p>Cookie 是网站保存在您浏览器中的一个很小的文本文件，之后同一网站可以再次读取它。它让页面在一个界面与下一个界面之间<em>记住一些东西</em>；没有它，每个页面都会是第一个页面：您登录后，一点任何链接就又被登出了。</p>
-      <p>与 Cookie 并列的还有<strong>本地存储</strong>（<code>localStorage</code>），二者相似，但有一个重要差别：<strong>它从不传到我们的服务器</strong>，只留在您的设备上。我们在此一并说明，因为它虽然技术上不是 Cookie，却同样是我们保存在您浏览器中的信息，您有权知道。</p>
+      <p>除了 Cookie，还有<strong>本地存储</strong>（<code>localStorage</code>），二者相似，但有一个重要区别：它<strong>不会像 Cookie 那样在每次访问时自动发送到我们的服务器</strong>。它留在您的设备上，只有聊天编号例外：当您给助手写消息时，页面会把它发送出去（见下表）。我们把它列在这里，是因为虽然从技术上说它不是 Cookie，但它是我们保存在您浏览器中的信息，您有权知道。</p>
     </section>
 
     <section id="s3">
@@ -358,6 +358,13 @@ try{
             <td>记住您已读过页面底部的提示，免得每次访问都再显示一次。它只保存您关闭过该提示的标记。同样属于本地存储。</td>
             <td>直到您删除为止</td>
             <td>偏好设置</td>
+          </tr>
+          <tr>
+            <td><code>zyntello-asistente-visitante</code></td>
+            <td>zyntello.com</td>
+            <td>一个随机编号，<strong>仅在您于网站聊天中写消息时</strong>才会创建，用于在您回来时让助手记住对话，并限制滥用。它会随您发给聊天的每条消息以及您在聊天中点击 WhatsApp 时一起发送。它不包含您的姓名或任何关于您的数据，也不会在其他任何页面使用。它属于本地存储；删除后，聊天会从头开始。</td>
+            <td>直到您删除为止</td>
+            <td>聊天所必需</td>
           </tr>
           <tr>
             <td>产品目录缓存</td>
