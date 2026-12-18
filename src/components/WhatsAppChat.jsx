@@ -554,6 +554,15 @@ function avisarWhatsapp() {
 
 // La voz del navegador por idioma del sitio (el criollo haitiano casi nunca trae voz: cae al francés).
 const VOZ_IDIOMA = { es: 'es', en: 'en', fr: 'fr', it: 'it', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ar: 'ar', ht: 'fr' }
+const SALUDO_ALMA = '¡Hola! Soy **Alma**, del equipo de Zyntello. Pregúntame lo que quieras sobre nuestras soluciones y precios.'
+// Alma es mujer: sin elegir, el navegador usa su voz por defecto, que a menudo es de hombre. El género se deduce del
+// NOMBRE de la voz (Edge: «Microsoft Dalia Online (Natural)»), como en IA Team; se prefieren las naturales.
+const MUJER = /dalia|paloma|elvira|helena|sabina|laura|paulina|m[oó]nica|salom|elena|ximena|camila|larissa|marisol|penelope|lupe|jenny|aria|denise|elsa|isabella|xiaoxiao|hsiaochen|zariyah|female|mujer|femme|donna/i
+const vozDeAlma = (lang) => {
+  const voces = window.speechSynthesis?.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0, 2))) || []
+  const mujeres = voces.filter(v => MUJER.test(v.name))
+  return mujeres.find(v => /natural|neural|online/i.test(v.name)) || mujeres[0] || null
+}
 
 const NUMERO_WA = NUMERO
 const OPCION_OTRO = '✏️ Otro, prefiero escribirlo...'
@@ -619,16 +628,19 @@ export default function WhatsAppChat() {
   // Al abrir el chat, Alma saluda con la mano en cuanto su 3D está listo (el iframe se monta de nuevo en cada apertura).
   useEffect(() => {
     if (!abierto || !listo3d) return
-    const t = setTimeout(() => ordenar('saludar'), 600) // tras el fundido de entrada: antes se veía solo el final
-    return () => clearTimeout(t)
+    // Tras el fundido de entrada (antes se veía solo el final). Saluda con la mano Y lo dice en voz alta, aunque el
+    // altavoz esté apagado: el visitante acaba de pulsarla, y el saludo es lo único que suena sin pedirlo.
+    const temporizador = setTimeout(() => { ordenar('saludar'); decir(t('chat.alma.saludo', SALUDO_ALMA), true) }, 600)
+    return () => clearTimeout(temporizador)
   }, [abierto, listo3d])
 
-  const decir = (texto) => {
+  const decir = (texto, siempre = false) => {
     const limpio = String(texto).replace(/\*\*/g, '')
-    if (!voz || !window.speechSynthesis) { ordenar('estado', ['esperando']); return }
+    if ((!voz && !siempre) || !window.speechSynthesis) { ordenar('estado', ['esperando']); return }
     window.speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(limpio)
     u.lang = VOZ_IDIOMA[idioma] || 'es'
+    const v = vozDeAlma(u.lang); if (v) u.voice = v
     let palabra = 0
     u.onstart = () => ordenar('hablar', [limpio, 1])
     u.onboundary = (e) => { if (e.name === 'word') ordenar('palabra', [palabra++, e.charLength || 0]) }
@@ -709,7 +721,7 @@ export default function WhatsAppChat() {
   useEffect(() => {
     if (abierto && mensajes.length === 0) {
       if (respaldo) cargarNodo('inicio')
-      else agregarMensaje('bot', t('chat.alma.saludo', '¡Hola! Soy **Alma**, del equipo de Zyntello. Pregúntame lo que quieras sobre nuestras soluciones y precios.'))
+      else agregarMensaje('bot', t('chat.alma.saludo', SALUDO_ALMA))
     }
   }, [abierto])
 
