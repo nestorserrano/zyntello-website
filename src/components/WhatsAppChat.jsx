@@ -616,6 +616,12 @@ export default function WhatsAppChat() {
   // Al cerrar el panel se calla: una voz que sigue sonando sin la ventana abierta asusta.
   // El iframe se rehace en cada apertura: hasta que vuelva a avisar «listo», el retrato.
   useEffect(() => { if (!abierto) { window.speechSynthesis?.cancel(); setListo3d(false) } }, [abierto])
+  // Al abrir el chat, Alma saluda con la mano en cuanto su 3D está listo (el iframe se monta de nuevo en cada apertura).
+  useEffect(() => {
+    if (!abierto || !listo3d) return
+    const t = setTimeout(() => ordenar('saludar'), 600) // tras el fundido de entrada: antes se veía solo el final
+    return () => clearTimeout(t)
+  }, [abierto, listo3d])
 
   const decir = (texto) => {
     const limpio = String(texto).replace(/\*\*/g, '')
