@@ -555,13 +555,31 @@ function avisarWhatsapp() {
 // La voz del navegador por idioma del sitio (el criollo haitiano casi nunca trae voz: cae al francés).
 const VOZ_IDIOMA = { es: 'es', en: 'en', fr: 'fr', it: 'it', 'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ar: 'ar', ht: 'fr' }
 const SALUDO_ALMA = '¡Hola! Soy **Alma**, del equipo de Zyntello. Pregúntame lo que quieras sobre nuestras soluciones y precios.'
-// Alma es mujer: sin elegir, el navegador usa su voz por defecto, que a menudo es de hombre. El género se deduce del
-// NOMBRE de la voz (Edge: «Microsoft Dalia Online (Natural)»), como en IA Team; se prefieren las naturales.
-const MUJER = /dalia|paloma|elvira|helena|sabina|laura|paulina|m[oó]nica|salom|elena|ximena|camila|larissa|marisol|penelope|lupe|jenny|aria|denise|elsa|isabella|xiaoxiao|hsiaochen|zariyah|female|mujer|femme|donna/i
-const vozDeAlma = (lang) => {
-  const voces = window.speechSynthesis?.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0, 2))) || []
-  const mujeres = voces.filter(v => MUJER.test(v.name))
-  return mujeres.find(v => /natural|neural|online/i.test(v.name)) || mujeres[0] || null
+// ⚠️⚠️ La voz se ELIGE, nunca se deja al navegador (2026-12-18, «tono masculino y robotizado, parecía en inglés»):
+// sin voz, Chrome y Edge leen con la de Windows por defecto, que en muchos equipos es SOLO inglesa (David, Mark, Zira):
+// el español salía con voz de hombre y acento inglés. Se busca por NOMBRE una voz de mujer del idioma: Edge trae las
+// naturales de Microsoft (Ramona es dominicana) y Chrome las de Google. En chino y árabe Edge pone el nombre en su
+// alfabeto, por eso va la lista exacta y no una deducción. Medido en Edge el 2026-12-18 (324 voces).
+const VOCES_ALMA = {
+  es: ['Ramona', 'Dalia', 'Paloma', 'Salome', 'Paola', 'Elvira', 'Ximena', 'Google español'],
+  en: ['Jenny', 'Aria', 'Ava', 'Emma', 'Michelle', 'Google US English', 'Zira'],
+  fr: ['Denise', 'Eloise', 'Vivienne', 'Sylvie', 'Google français'],
+  it: ['Elsa', 'Isabella', 'Google italiano'],
+  'zh-CN': ['晓晓', 'Xiaoxiao', '晓伊', 'Google 普通话', 'Google\u00a0普通话'],
+  'zh-TW': ['曉臻', 'HsiaoChen', '曉雨', 'Google 國語', 'Google\u00a0國語'],
+  ar: ['زارية', 'Zariyah', 'سلمى', 'فاطمة', 'Google العربية'],
+}
+// Las voces llegan TARDE (Chrome devuelve [] la primera vez): se esperan hasta 3 s.
+const cargarVoces = () => new Promise((listo) => {
+  const ya = window.speechSynthesis.getVoices(); if (ya.length) return listo(ya)
+  const fin = () => listo(window.speechSynthesis.getVoices())
+  window.speechSynthesis.addEventListener('voiceschanged', fin, { once: true }); setTimeout(fin, 3000)
+})
+// Sin voz del idioma devuelve null y Alma no habla: mejor callada que el español leído con voz inglesa.
+const vozDeAlma = (voces, lang) => {
+  const delIdioma = voces.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang.toLowerCase().slice(0, 2)))
+  for (const nombre of VOCES_ALMA[lang] || []) { const v = delIdioma.find(x => x.name.includes(nombre)); if (v) return v }
+  return delIdioma.find(v => /natural|online/i.test(v.name)) || delIdioma[0] || null
 }
 
 const NUMERO_WA = NUMERO
@@ -634,13 +652,14 @@ export default function WhatsAppChat() {
     return () => clearTimeout(temporizador)
   }, [abierto, listo3d])
 
-  const decir = (texto, siempre = false) => {
+  const decir = async (texto, siempre = false) => {
     const limpio = String(texto).replace(/\*\*/g, '')
     if ((!voz && !siempre) || !window.speechSynthesis) { ordenar('estado', ['esperando']); return }
     window.speechSynthesis.cancel()
+    const v = vozDeAlma(await cargarVoces(), VOZ_IDIOMA[idioma] || 'es')
+    if (!v) { ordenar('estado', ['esperando']); return }
     const u = new SpeechSynthesisUtterance(limpio)
-    u.lang = VOZ_IDIOMA[idioma] || 'es'
-    const v = vozDeAlma(u.lang); if (v) u.voice = v
+    u.voice = v; u.lang = v.lang
     let palabra = 0
     u.onstart = () => ordenar('hablar', [limpio, 1])
     u.onboundary = (e) => { if (e.name === 'word') ordenar('palabra', [palabra++, e.charLength || 0]) }
