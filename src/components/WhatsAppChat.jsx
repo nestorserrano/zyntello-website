@@ -525,6 +525,7 @@ const TEAM = (import.meta.env.VITE_TEAM_URL || 'https://team.zyntello.com').repl
 const API_ALMA = import.meta.env.VITE_ASISTENTE_API || `${TEAM}/api/publico/asistente`
 const ORIGEN_TEAM = new URL(TEAM).origin
 const VISTA_ALMA = `${TEAM}/alma3d/vista.html?p=alma`
+const VISTA_ALMA_CUERPO = `${VISTA_ALMA}&cuerpo=1`
 const RETRATO_ALMA = `${TEAM}/modelos/alma-retrato.png`
 
 /* El visitante es anónimo: un UUID guardado en este navegador, para que Alma recuerde la conversación
@@ -572,7 +573,6 @@ export default function WhatsAppChat() {
   const [opciones, setOpciones] = useState([])
   const [input, setInput] = useState('')
   const [esperando, setEsperando] = useState(false)
-  const [pulso, setPulso] = useState(true)
   const [historial, setHistorial] = useState([])
   const [modoOtro, setModoOtro] = useState(false)       // esperando texto libre del "Otro"
   const [destinoOtro, setDestinoOtro] = useState(null)  // nodo al que ir tras escribir
@@ -584,19 +584,34 @@ export default function WhatsAppChat() {
   const [voz, setVoz] = useState(false)
   const [listo3d, setListo3d] = useState(false)
   const marco3d = useRef(null)
-  const quieto = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  // Alma de cuerpo entero en el botón: su 3D (~2 MB) se pide cuando la página ya terminó de cargar,
+  // para no retrasar lo que el visitante vino a ver. Hasta que avisa «listo», su retrato.
+  const [cargarBoton, setCargarBoton] = useState(false)
+  const [listoBoton, setListoBoton] = useState(false)
+  const marcoBoton = useRef(null)
 
   // Órdenes a la Alma 3D del iframe (estado, hablar, palabra, callar). Sin 3D, no hace nada.
   const ordenar = (orden, args = []) => marco3d.current?.contentWindow?.postMessage({ orden, args }, ORIGEN_TEAM)
 
   useEffect(() => {
     const alAvisar = (e) => {
-      if (e.origin !== ORIGEN_TEAM || e.source !== marco3d.current?.contentWindow) return
-      if (e.data?.personaje === 'listo') setListo3d(true)
+      if (e.origin !== ORIGEN_TEAM || e.data?.personaje !== 'listo') return
+      if (e.source === marco3d.current?.contentWindow) setListo3d(true)
+      else if (e.source === marcoBoton.current?.contentWindow) setListoBoton(true)
     }
     window.addEventListener('message', alAvisar)
     return () => window.removeEventListener('message', alAvisar)
   }, [])
+
+  useEffect(() => {
+    let espera
+    const empezar = () => { espera = setTimeout(() => setCargarBoton(true), 2500) }
+    if (document.readyState === 'complete') empezar()
+    else window.addEventListener('load', empezar, { once: true })
+    return () => { clearTimeout(espera); window.removeEventListener('load', empezar) }
+  }, [])
+  // Con el chat abierto el botón es la ✕ y su 3D se suelta (un solo visor WebGL a la vez); al cerrar vuelve a cargar.
+  useEffect(() => { if (abierto) setListoBoton(false) }, [abierto])
 
   // Al cerrar el panel se calla: una voz que sigue sonando sin la ventana abierta asusta.
   // El iframe se rehace en cada apertura: hasta que vuelva a avisar «listo», el retrato.
@@ -684,11 +699,6 @@ export default function WhatsAppChat() {
     fueArrastre.current = !!arrastre.current?.movido
     arrastre.current = null
   }
-
-  useEffect(() => {
-    const t = setTimeout(() => setPulso(false), 5000)
-    return () => clearTimeout(t)
-  }, [])
 
   useEffect(() => {
     if (abierto && mensajes.length === 0) {
@@ -871,12 +881,13 @@ export default function WhatsAppChat() {
             </div>
 
             {/* Alma en 3D (team.zyntello.com/alma3d): se carga solo al abrir el panel. Hasta que avisa
-                «listo» —o si el visitante pidió menos movimiento— se ve su retrato. */}
+                «listo» se ve su retrato. Se mueve aunque el equipo tenga las animaciones apagadas
+                (decisión del usuario, 2026-12-17): esperando solo respira y parpadea. */}
             <div style={{ position: 'relative', height: 150, background: 'radial-gradient(circle at 50% 80%, rgba(99,102,241,0.22), transparent 70%)' }}>
               {!listo3d && (
                 <img src={RETRATO_ALMA} alt="Alma" style={{ position: 'absolute', left: '50%', bottom: 0, height: 140, transform: 'translateX(-50%)' }} />
               )}
-              {!quieto && (
+              {(
                 <iframe ref={marco3d} src={VISTA_ALMA} title="Alma" loading="lazy" allowtransparency="true"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: 'transparent', opacity: listo3d ? 1 : 0, transition: 'opacity 0.4s' }} />
               )}
@@ -996,42 +1007,29 @@ export default function WhatsAppChat() {
             onPointerMove={arrastrar}
             onPointerUp={soltar}
             onPointerCancel={soltar}
-            className="rounded-circle d-flex align-items-center justify-content-center"
+            className={abierto ? 'rounded-circle d-flex align-items-center justify-content-center' : 'd-flex align-items-end justify-content-center'}
             aria-label={abierto ? t('a11y.cerrar', 'Cerrar') : t('chat.alma.abrir', 'Hablar con Alma')}
-            style={{ width: 62, height: 62, background: abierto ? '#6366f1' : '#fff', border: '2px solid #6366f1', boxShadow: '0 4px 20px rgba(99,102,241,0.45)', cursor: 'grab', position: 'relative', transition: 'transform 0.2s', touchAction: 'none', overflow: 'hidden', padding: 0 }}
-            onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
+            style={abierto
+              ? { width: 62, height: 62, background: '#6366f1', border: '2px solid #6366f1', boxShadow: '0 4px 20px rgba(99,102,241,0.45)', cursor: 'grab', position: 'relative', touchAction: 'none', padding: 0 }
+              : { width: 96, height: 128, background: 'radial-gradient(ellipse 34% 7% at 50% 95%, rgba(49,46,129,0.35), transparent 100%)', border: 0, cursor: 'grab', position: 'relative', touchAction: 'none', padding: 0, transition: 'transform 0.2s' }}
+            onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.06)'}
             onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}>
-            {pulso && (
-              <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#6366f1', opacity: 0.45, animation: 'pulso 1.6s ease-out infinite' }} />
-            )}
             {abierto
               ? <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-              : <img src={RETRATO_ALMA} alt="" draggable="false" className="alma-boton" style={{ width: 62, height: 62, position: 'relative', transform: 'scale(1.6) translateY(17%)' }} />
+              : <>
+                  {!listoBoton && <img src={RETRATO_ALMA} alt="" draggable="false" style={{ height: 116, pointerEvents: 'none' }} />}
+                  {/* El iframe no recibe el puntero: pulsar y arrastrar los maneja el botón. */}
+                  {cargarBoton && (
+                    <iframe ref={marcoBoton} src={VISTA_ALMA_CUERPO} title="Alma" tabIndex={-1} aria-hidden="true" allowtransparency="true"
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, background: 'transparent', pointerEvents: 'none', opacity: listoBoton ? 1 : 0, transition: 'opacity 0.4s' }} />
+                  )}
+                </>
             }
           </button>
         </div>
       </div>
 
       <style>{`
-        @keyframes pulso {
-          0% { transform: scale(1); opacity: 0.45; }
-          100% { transform: scale(1.9); opacity: 0; }
-        }
-        /* Alma en el botón: respira, ladea la cabeza y cada 9 s da un saltito de saludo. Va con
-           translate/rotate sueltos, que se SUMAN al transform del encuadre en vez de pisarlo. */
-        .alma-boton { animation: almaEspera 9s ease-in-out infinite; }
-        @keyframes almaEspera {
-          0%, 100% { translate: 0 0; rotate: 0deg; }
-          15% { translate: 0 -1.5px; rotate: -5deg; }
-          32% { translate: 0 0; rotate: 0deg; }
-          48% { translate: 0 -1.5px; rotate: 5deg; }
-          64% { translate: 0 0; rotate: 0deg; }
-          72% { translate: 0 -7px; rotate: -3deg; }
-          78% { translate: 0 0; rotate: 2deg; }
-          83% { translate: 0 -3px; rotate: 0deg; }
-          88% { translate: 0 0; rotate: 0deg; }
-        }
-        @media (prefers-reduced-motion: reduce) { .alma-boton { animation: none; } }
         @keyframes typing {
           0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
           30% { transform: translateY(-5px); opacity: 1; }
