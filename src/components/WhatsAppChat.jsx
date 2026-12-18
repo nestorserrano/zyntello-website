@@ -1006,7 +1006,7 @@ export default function WhatsAppChat() {
             )}
             {abierto
               ? <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-              : <img src={RETRATO_ALMA} alt="" draggable="false" style={{ width: 62, height: 62, position: 'relative', transform: 'scale(1.6) translateY(17%)' }} />
+              : <img src={RETRATO_ALMA} alt="" draggable="false" className="alma-boton" style={{ width: 62, height: 62, position: 'relative', transform: 'scale(1.6) translateY(17%)' }} />
             }
           </button>
         </div>
@@ -1017,6 +1017,21 @@ export default function WhatsAppChat() {
           0% { transform: scale(1); opacity: 0.45; }
           100% { transform: scale(1.9); opacity: 0; }
         }
+        /* Alma en el botón: respira, ladea la cabeza y cada 9 s da un saltito de saludo. Va con
+           translate/rotate sueltos, que se SUMAN al transform del encuadre en vez de pisarlo. */
+        .alma-boton { animation: almaEspera 9s ease-in-out infinite; }
+        @keyframes almaEspera {
+          0%, 100% { translate: 0 0; rotate: 0deg; }
+          15% { translate: 0 -1.5px; rotate: -5deg; }
+          32% { translate: 0 0; rotate: 0deg; }
+          48% { translate: 0 -1.5px; rotate: 5deg; }
+          64% { translate: 0 0; rotate: 0deg; }
+          72% { translate: 0 -7px; rotate: -3deg; }
+          78% { translate: 0 0; rotate: 2deg; }
+          83% { translate: 0 -3px; rotate: 0deg; }
+          88% { translate: 0 0; rotate: 0deg; }
+        }
+        @media (prefers-reduced-motion: reduce) { .alma-boton { animation: none; } }
         @keyframes typing {
           0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
           30% { transform: translateY(-5px); opacity: 1; }
